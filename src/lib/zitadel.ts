@@ -166,11 +166,12 @@ export async function getLoginSettings({
       .then((resp) => (resp.settings ? resp.settings : undefined));
   };
 
-  return freshCache(
-    instanceCacheKey(serviceConfig, `getLoginSettings-${organization || "instance"}`),
-    fetcher,
-    getTTLForKey("getLoginSettings", defaultCacheTTL),
-  );
+  // Login policy changes alter the available authentication methods and MFA
+  // requirements. Serving these values through the general stale-while-
+  // revalidate cache can keep a removed provider usable or hide a newly
+  // enabled provider for the cache lifetime, so always read the effective
+  // policy from ZITADEL for the current request.
+  return fetcher();
 }
 
 export async function getSecuritySettings({ serviceConfig }: WithServiceConfig) {
