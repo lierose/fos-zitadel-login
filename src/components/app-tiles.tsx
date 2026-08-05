@@ -23,13 +23,24 @@ export function AppTiles({ apps }: { apps: AppCatalogEntry[] }) {
         >
           <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-lg font-bold text-gray-700 dark:bg-white/10 dark:text-gray-200">
             {app.icon ? (
-              <img
-                src={app.icon.startsWith("/") ? publicAssetPath(app.icon) : app.icon}
-                alt=""
-                width={56}
-                height={56}
-                className="h-full w-full object-contain p-1"
-              />
+              <>
+                <img
+                  src={app.icon.startsWith("/") ? publicAssetPath(app.icon) : app.icon}
+                  alt=""
+                  width={56}
+                  height={56}
+                  className={`h-full w-full object-contain p-1 ${app.iconDark ? "dark:hidden" : ""}`}
+                />
+                {app.iconDark && (
+                  <img
+                    src={app.iconDark.startsWith("/") ? publicAssetPath(app.iconDark) : app.iconDark}
+                    alt=""
+                    width={56}
+                    height={56}
+                    className="hidden h-full w-full object-contain p-1 dark:block"
+                  />
+                )}
+              </>
             ) : (
               initials(app.name)
             )}

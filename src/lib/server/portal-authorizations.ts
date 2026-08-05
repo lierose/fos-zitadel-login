@@ -59,6 +59,8 @@ export function matchAppsToAuthorizations(catalog: AppCatalogEntry[], authorizat
 
   return catalog
     .filter((app) => {
+      if (app.visibility === "authenticated") return true;
+      if (!app.projectId) return false;
       const roles = rolesByProject.get(app.projectId);
       if (!roles?.size) return false;
       return app.allowedRoles ? app.allowedRoles.some((role) => roles.has(role)) : true;

@@ -5,9 +5,11 @@ export type AppCatalogEntry = {
   name: string;
   description?: string;
   url: string;
-  projectId: string;
+  visibility?: "authorized" | "authenticated";
+  projectId?: string;
   allowedRoles?: string[];
   icon?: string;
+  iconDark?: string;
   order?: number;
 };
 
@@ -94,9 +96,9 @@ export function parseAppCatalog(
     if (ids.has(id)) throw new AppCatalogConfigError(`id "${id}" is duplicated`);
     ids.add(id);
 
-    const projectId = requiredString(entry, "projectId", index);
-    if (!identifierPattern.test(projectId)) {
-      throw new AppCatalogConfigError(`entry ${index + 1} has an invalid projectId`);
+    const visibility = optionalString(entry, "visibility", index) ?? "authorized";
+    if (visibility !== "authorized" && visibility !== "authenticated") {
+      throw new AppCatalogConfigError(`entry ${index + 1} has an invalid visibility`);
     }
 
     let allowedRoles: string[] | undefined;
@@ -110,6 +112,18 @@ export function parseAppCatalog(
         }
         return role.trim();
       });
+    }
+
+    let projectId: string | undefined;
+    if (visibility === "authorized") {
+      projectId = requiredString(entry, "projectId", index);
+      if (!identifierPattern.test(projectId)) {
+        throw new AppCatalogConfigError(`entry ${index + 1} has an invalid projectId`);
+      }
+    } else if (entry.projectId !== undefined || entry.allowedRoles !== undefined) {
+      throw new AppCatalogConfigError(
+        `entry ${index + 1} with authenticated visibility must not set projectId or allowedRoles`,
+      );
     }
 
     let order: number | undefined;
@@ -129,9 +143,11 @@ export function parseAppCatalog(
         index,
         options.production ?? process.env.NODE_ENV === "production",
       ),
+      visibility: visibility === "authenticated" ? visibility : undefined,
       projectId,
       allowedRoles,
       icon: validateIcon(optionalString(entry, "icon", index), index, options.origin),
+      iconDark: validateIcon(optionalString(entry, "iconDark", index), index, options.origin),
       order,
     };
   });

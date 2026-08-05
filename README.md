@@ -19,7 +19,11 @@ pnpm dev
 Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.local`. See `next-env-vars.d.ts` for all runtime settings. The application portal uses:
 
 - `APP_CATALOG_JSON`: server-only JSON catalog used by the signed-in application portal. The login client needs
-  `user.grant.read` to list role assignments. Configure environment-specific URLs and project IDs at deployment time:
+  `user.grant.read` to list role assignments. Entries default to `authorized` visibility and require a ZITADEL
+  project ID. Use the explicit `authenticated` visibility only for links that every fully authenticated user should
+  see; it controls portal visibility and does not replace the target application's own access control. Local
+  `icon` and `iconDark` paths support theme-specific brand assets. Configure environment-specific values at deployment
+  time:
 
   ```json
   [
@@ -27,8 +31,9 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
     { "id": "smart-home-connect", "name": "Smart Home Connect", "url": "https://smart-home.example.se", "projectId": "project-id" },
     { "id": "security-console", "name": "Security Console", "url": "https://security.example.se", "projectId": "project-id" },
     { "id": "deployment-buddy", "name": "Deployment Buddy", "url": "https://deploy.example.se", "projectId": "project-id" },
-    { "id": "grafana", "name": "Grafana", "url": "https://grafana.example.se", "projectId": "project-id" },
-    { "id": "temporal", "name": "Temporal", "url": "https://temporal.example.se", "projectId": "project-id" }
+    { "id": "grafana", "name": "Grafana", "url": "https://grafana.example.se", "projectId": "project-id", "icon": "/brands/grafana_onLight.svg", "iconDark": "/brands/grafana_onDark.svg" },
+    { "id": "temporal", "name": "Temporal", "url": "https://temporal.example.se", "projectId": "project-id", "icon": "/brands/temporal_onLight.svg", "iconDark": "/brands/temporal_onDark.svg" },
+    { "id": "nomad", "name": "Nomad", "url": "https://nomad.example.se", "visibility": "authenticated", "icon": "/brands/nomad_onLight.svg", "iconDark": "/brands/nomad_onDark.svg" }
   ]
   ```
 

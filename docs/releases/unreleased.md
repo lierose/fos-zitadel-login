@@ -6,6 +6,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 - Add a server-rendered application portal that reads its catalog from `APP_CATALOG_JSON` and shows applications based
   on the signed-in user's active project role assignments in ZITADEL.
+- Add theme-specific local brand logos and explicit `authenticated` catalog visibility for links such as Nomad that
+  should be shown after a fully authenticated login even when the target does not yet use ZITADEL OIDC.
 
 ## Changed
 

@@ -10,6 +10,7 @@ const validEntry = {
   projectId: "223281986649719041",
   allowedRoles: ["operator", "developer"],
   icon: "/app-icons/fos.svg",
+  iconDark: "/app-icons/fos-dark.svg",
   order: 10,
 };
 
@@ -23,6 +24,28 @@ describe("parseAppCatalog", () => {
   it.each(["id", "name", "url", "projectId"])("rejects a missing required %s", (field) => {
     const entry = { ...validEntry, [field]: undefined };
     expect(() => parseAppCatalog(JSON.stringify([entry]))).toThrow(field);
+  });
+
+  it("accepts an explicitly authenticated app without a ZITADEL project", () => {
+    const entry = {
+      id: "nomad",
+      name: "Nomad",
+      url: "https://nomad.example.se",
+      visibility: "authenticated",
+      icon: "/brands/nomad_onLight.svg",
+      iconDark: "/brands/nomad_onDark.svg",
+    };
+    expect(parseAppCatalog(JSON.stringify([entry]), { production: true })).toEqual([
+      { ...entry, url: "https://nomad.example.se/" },
+    ]);
+  });
+
+  it("rejects implicit public visibility and ambiguous authenticated entries", () => {
+    expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, projectId: undefined }]))).toThrow("projectId");
+    expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, visibility: "authenticated" }]))).toThrow(
+      "must not set projectId or allowedRoles",
+    );
+    expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, visibility: "public" }]))).toThrow("visibility");
   });
 
   it("rejects duplicate ids", () => {
@@ -62,6 +85,11 @@ describe("parseAppCatalog", () => {
     );
     expect(() =>
       parseAppCatalog(JSON.stringify([{ ...validEntry, icon: "https://images.example.se/fos.svg" }]), { origin }),
+    ).toThrow("same-origin");
+    expect(() =>
+      parseAppCatalog(JSON.stringify([{ ...validEntry, iconDark: "https://images.example.se/fos-dark.svg" }]), {
+        origin,
+      }),
     ).toThrow("same-origin");
   });
 });

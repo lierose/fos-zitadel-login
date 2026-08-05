@@ -43,6 +43,12 @@ describe("matchAppsToAuthorizations", () => {
     expect(matchAppsToAuthorizations([app({ allowedRoles: [] })], [authorization()])).toEqual([]);
   });
 
+  it("shows explicitly authenticated apps without a project authorization", () => {
+    expect(
+      matchAppsToAuthorizations([app({ id: "nomad", projectId: undefined, visibility: "authenticated" })], []),
+    ).toHaveLength(1);
+  });
+
   it("combines multiple assignments in the same project and sorts by order then name", () => {
     const catalog = [
       app({ id: "b", name: "Beta", order: 2, allowedRoles: ["developer"] }),
