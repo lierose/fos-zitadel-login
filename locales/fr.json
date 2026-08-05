@@ -9,7 +9,18 @@
     "addAnother": "Ajouter un nouveau compte",
     "noResults": "Pas de compte trouvé",
     "verified": "vérifié",
-    "expired": "expiré"
+    "expired": "expiré",
+    "available": "Comptes disponibles",
+    "expiredSessions": "Sessions expirées",
+    "activeNow": "Actif maintenant",
+    "verifiedStatus": "Vérifié {time}",
+    "expiredStatus": "Expiré {time}",
+    "forget": "Oublier le compte",
+    "accountMenu": "Options du compte de {name}",
+    "errors": {
+      "internal": "Une erreur interne est survenue",
+      "forget": "Le compte n’a pas pu être oublié"
+    }
   },
   "logout": {
     "title": "Déconnexion",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Les clés d'accès ne sont pas autorisées ! Contactez votre administrateur pour plus d'informations.",
       "couldNotFindIdentityProvider": "Impossible de trouver le fournisseur d'identité.",
       "userNotActive": "L'utilisateur n'est pas actif. Contactez votre administrateur pour plus d'informations."
-    }
+    },
+    "placeholder": "nom@entreprise.fr",
+    "backToAccounts": "Retour aux comptes"
   },
   "zitadel": {
     "errors": {
@@ -345,6 +358,13 @@
     "error": {
       "title": "Erreur",
       "description": "Une erreur est survenue lors de la connexion."
+    },
+    "portal": {
+      "applications": "Vos applications",
+      "searchLabel": "Rechercher des applications",
+      "searchPlaceholder": "Rechercher des applications",
+      "searchEmpty": "Aucune application ne correspond à votre recherche",
+      "securitySettings": "Paramètres de sécurité"
     }
   },
   "verify": {

@@ -9,7 +9,18 @@
     "addAnother": "Add another account",
     "noResults": "No accounts found",
     "verified": "verified",
-    "expired": "expired"
+    "expired": "expired",
+    "available": "Available accounts",
+    "expiredSessions": "Expired sessions",
+    "activeNow": "Active now",
+    "verifiedStatus": "Verified {time}",
+    "expiredStatus": "Expired {time}",
+    "forget": "Forget account",
+    "accountMenu": "Account options for {name}",
+    "errors": {
+      "internal": "An internal error occurred",
+      "forget": "The account could not be forgotten"
+    }
   },
   "logout": {
     "title": "Logout",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Passkeys not allowed! Contact your administrator for more information.",
       "couldNotFindIdentityProvider": "Could not find identity provider.",
       "userNotActive": "User is not active. Contact your administrator for more information."
-    }
+    },
+    "placeholder": "name@company.com",
+    "backToAccounts": "Back to accounts"
   },
   "zitadel": {
     "errors": {
@@ -384,7 +397,12 @@
       "temporaryError": "Your application access could not be loaded. Please try again.",
       "retry": "Try again",
       "enableMfa": "Enable MFA",
-      "logout": "Log out"
+      "logout": "Log out",
+      "applications": "Your applications",
+      "searchLabel": "Search applications",
+      "searchPlaceholder": "Search applications",
+      "searchEmpty": "No applications match your search",
+      "securitySettings": "Security settings"
     },
     "error": {
       "title": "Error",

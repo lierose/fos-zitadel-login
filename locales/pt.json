@@ -9,7 +9,18 @@
     "addAnother": "Adicionar outra conta",
     "noResults": "Nenhuma conta encontrada",
     "verified": "verificado",
-    "expired": "expirado"
+    "expired": "expirado",
+    "available": "Contas disponíveis",
+    "expiredSessions": "Sessões expiradas",
+    "activeNow": "Ativo agora",
+    "verifiedStatus": "Verificado {time}",
+    "expiredStatus": "Expirou {time}",
+    "forget": "Esquecer conta",
+    "accountMenu": "Opções da conta de {name}",
+    "errors": {
+      "internal": "Ocorreu um erro interno",
+      "forget": "Não foi possível esquecer a conta"
+    }
   },
   "logout": {
     "title": "Sair",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Chaves de acesso não são permitidas! Entre em contato com o administrador para mais informações.",
       "couldNotFindIdentityProvider": "Não foi possível encontrar o provedor de identidade.",
       "userNotActive": "O usuário não está ativo. Entre em contato com o administrador para mais informações."
-    }
+    },
+    "placeholder": "nome@empresa.com",
+    "backToAccounts": "Voltar às contas"
   },
   "zitadel": {
     "errors": {
@@ -377,6 +390,13 @@
     "error": {
       "title": "Erro",
       "description": "Ocorreu um erro ao tentar entrar."
+    },
+    "portal": {
+      "applications": "Suas aplicações",
+      "searchLabel": "Pesquisar aplicações",
+      "searchPlaceholder": "Pesquisar aplicações",
+      "searchEmpty": "Nenhuma aplicação corresponde à pesquisa",
+      "securitySettings": "Configurações de segurança"
     }
   },
   "verify": {

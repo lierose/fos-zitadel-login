@@ -9,7 +9,18 @@
     "addAnother": "Aggiungi un altro account",
     "noResults": "Nessun account trovato",
     "verified": "verificato",
-    "expired": "scaduto"
+    "expired": "scaduto",
+    "available": "Account disponibili",
+    "expiredSessions": "Sessioni scadute",
+    "activeNow": "Attivo ora",
+    "verifiedStatus": "Verificato {time}",
+    "expiredStatus": "Scaduto {time}",
+    "forget": "Dimentica account",
+    "accountMenu": "Opzioni account per {name}",
+    "errors": {
+      "internal": "Si è verificato un errore interno",
+      "forget": "Non è stato possibile dimenticare l’account"
+    }
   },
   "logout": {
     "title": "Esci",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Passkey non consentite! Contatta l'amministratore per maggiori informazioni.",
       "couldNotFindIdentityProvider": "Impossibile trovare il provider di identità.",
       "userNotActive": "L'utente non è attivo. Contatta l'amministratore per maggiori informazioni."
-    }
+    },
+    "placeholder": "nome@azienda.it",
+    "backToAccounts": "Torna agli account"
   },
   "zitadel": {
     "errors": {
@@ -377,6 +390,13 @@
     "error": {
       "title": "Errore",
       "description": "Si è verificato un errore durante il tentativo di accesso."
+    },
+    "portal": {
+      "applications": "Le tue applicazioni",
+      "searchLabel": "Cerca applicazioni",
+      "searchPlaceholder": "Cerca applicazioni",
+      "searchEmpty": "Nessuna applicazione corrisponde alla ricerca",
+      "securitySettings": "Impostazioni di sicurezza"
     }
   },
   "verify": {

@@ -14,7 +14,7 @@ import { listActiveUserAuthorizations, matchAppsToAuthorizations } from "@/lib/s
 import { getServiceConfig } from "@/lib/service-url";
 import { isSessionValid, loadMostRecentSession } from "@/lib/session";
 import { getBrandingSettings, getSession, ServiceConfig } from "@/lib/zitadel";
-import { LogOut } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
@@ -160,26 +160,45 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   }
 
   const t = await getTranslations("signedin.portal");
+  const isPortal = !requestId;
   return (
-    <DynamicTheme branding={branding}>
+    <DynamicTheme
+      branding={branding}
+      variant={isPortal ? "portal" : "compact"}
+      headerAction={
+        isPortal ? (
+          <UserAvatar
+            loginName={loginName ?? session?.factors?.user?.loginName}
+            displayName={session?.factors?.user?.displayName ?? loginName}
+            showDropdown
+            compact
+            searchParams={searchParams}
+          />
+        ) : undefined
+      }
+    >
       <div className="flex flex-col space-y-4">
-        <h1>
+        <h1 className={isPortal ? "text-left text-3xl font-bold sm:text-4xl" : undefined}>
           <Translated i18nKey="title" namespace="signedin" data={{ user: session?.factors?.user?.displayName }} />
         </h1>
         <p className="ztdl-p mb-6 block">
           <Translated i18nKey={requestId ? "description" : "portal.description"} namespace="signedin" />
         </p>
-        <UserAvatar
-          loginName={loginName ?? session?.factors?.user?.loginName}
-          displayName={session?.factors?.user?.displayName ?? loginName}
-          showDropdown={!isDeviceFlow}
-          searchParams={searchParams}
-        />
+        {!isPortal && (
+          <UserAvatar
+            loginName={loginName ?? session?.factors?.user?.loginName}
+            displayName={session?.factors?.user?.displayName ?? loginName}
+            showDropdown={!isDeviceFlow}
+            searchParams={searchParams}
+          />
+        )}
       </div>
 
       <div className="w-full">
         {portalContent}
-        <div className="mt-8 flex w-full flex-wrap items-center justify-end gap-2">
+        <div
+          className={`mt-8 flex w-full flex-wrap items-center gap-3 border-t border-[var(--auth-panel-border)] pt-5 ${isPortal ? "justify-between" : "justify-end"}`}
+        >
           {redirectUri && !isSamePage && (
             <Link href={redirectUri}>
               <Button type="submit" className="h-8 px-4 text-xs" variant={ButtonVariants.Primary}>
@@ -187,16 +206,27 @@ export default async function Page(props: { searchParams: Promise<Record<string,
               </Button>
             </Link>
           )}
-          <EnableMfaButton href={`/authenticator/set?${mfaParams}`}>
-            <Translated i18nKey="enableMfa" namespace="signedin.portal" />
-          </EnableMfaButton>
+          {isPortal ? (
+            <Link
+              href={`/authenticator/set?${mfaParams}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm text-[var(--auth-muted)] hover:text-[var(--auth-accent)]"
+            >
+              <ShieldCheck aria-hidden="true" className="h-5 w-5" />
+              <Translated i18nKey="securitySettings" namespace="signedin.portal" />
+            </Link>
+          ) : (
+            <EnableMfaButton href={`/authenticator/set?${mfaParams}`}>
+              <Translated i18nKey="enableMfa" namespace="signedin.portal" />
+            </EnableMfaButton>
+          )}
           <Link
             aria-label={t("logout")}
             href="/logout"
-            className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-500 text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-3 text-sm text-[var(--auth-muted)] transition-colors hover:text-[var(--auth-accent)]"
             title={t("logout")}
           >
             <LogOut className="h-4 w-4" />
+            {isPortal && <Translated i18nKey="logout" namespace="signedin.portal" />}
           </Link>
         </div>
       </div>

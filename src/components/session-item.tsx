@@ -1,156 +1,145 @@
 "use client";
 
+import { AccountSessionGroup, isActiveNow } from "@/lib/account-sessions";
 import { handleServerActionResponse } from "@/lib/client-utils";
 import { sendLoginname } from "@/lib/server/loginname";
 import { clearSession, continueWithSession, ContinueWithSessionCommand } from "@/lib/server/session";
-import { XCircleIcon } from "@heroicons/react/24/outline";
-import * as Tooltip from "@radix-ui/react-tooltip";
-import { Timestamp, timestampDate } from "@zitadel/client";
-import { Session } from "@zitadel/proto/zitadel/session/v2/session_pb";
+import { ArrowPathIcon, ArrowRightIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
+import { timestampDate } from "@zitadel/client";
 import moment from "moment";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { useState } from "react";
 import { AutoSubmitForm } from "./auto-submit-form";
 import { Avatar } from "./avatar";
-import { Translated } from "./translated";
+export { getSessionPresentation as isSessionPrimaryFactorAndLifetimeValid } from "@/lib/account-sessions";
 
-export function isSessionPrimaryFactorAndLifetimeValid(session: Partial<Session>): {
-  valid: boolean;
-  verifiedAt?: Timestamp;
-} {
-  const validPassword = session?.factors?.password?.verifiedAt;
-  const validPasskey = session?.factors?.webAuthN?.verifiedAt;
-  const validIDP = session?.factors?.intent?.verifiedAt;
+type Props = {
+  group: AccountSessionGroup;
+  onForgotten: () => void;
+  requestId?: string;
+};
 
-  const stillValid = session.expirationDate ? timestampDate(session.expirationDate) > new Date() : true;
-
-  const verifiedAt = validPassword || validPasskey || validIDP;
-  const valid = !!((validPassword || validPasskey || validIDP) && stillValid);
-
-  return { valid, verifiedAt };
-}
-
-export function SessionItem({ session, reload, requestId }: { session: Session; reload: () => void; requestId?: string }) {
-  const currentLocale = useLocale();
-  moment.locale(currentLocale === "zh" ? "zh-cn" : currentLocale);
-
-  const [_loading, setLoading] = useState<boolean>(false);
-
-  async function clearSessionId(id: string) {
-    setLoading(true);
-    const response = await clearSession({
-      sessionId: id,
-    })
-      .catch((error) => {
-        setError(error.message);
-        return;
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-
-    return response;
-  }
-
-  const { valid, verifiedAt } = isSessionPrimaryFactorAndLifetimeValid(session);
+export function SessionItem({ group, onForgotten, requestId }: Props) {
+  const locale = useLocale();
+  const t = useTranslations("accounts");
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
 
-  const [_error, setError] = useState<string | null>(null);
+  moment.locale(locale === "zh" ? "zh-cn" : locale);
 
-  const router = useRouter();
+  const relativeVerified = group.verifiedAt ? moment(timestampDate(group.verifiedAt)).fromNow() : "";
+  const expirationDate = group.selectedSession.expirationDate
+    ? timestampDate(group.selectedSession.expirationDate)
+    : undefined;
+  const relativeExpired =
+    expirationDate && expirationDate.getTime() <= Date.now()
+      ? moment(expirationDate).fromNow()
+      : group.verifiedAt
+        ? relativeVerified
+        : group.selectedSession.changeDate
+          ? moment(timestampDate(group.selectedSession.changeDate)).fromNow()
+          : moment().fromNow();
+  const status = group.valid
+    ? isActiveNow(group.verifiedAt)
+      ? t("activeNow")
+      : t("verifiedStatus", { time: relativeVerified })
+    : t("expiredStatus", { time: relativeExpired });
+
+  async function selectAccount() {
+    setLoading(true);
+    setError(null);
+    try {
+      if (group.valid) {
+        const command: ContinueWithSessionCommand = { ...group.selectedSession, requestId };
+        const response = await continueWithSession(command);
+        handleServerActionResponse(response, router, setSamlData, setError);
+      } else {
+        const response = await sendLoginname({
+          loginName: group.loginName,
+          organization: group.organizationId,
+          requestId,
+        });
+        handleServerActionResponse(response, router, setSamlData, setError);
+      }
+    } catch {
+      setError(t("errors.internal"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function forgetAccount() {
+    setLoading(true);
+    setError(null);
+    try {
+      for (const sessionId of group.sessionIds) {
+        await clearSession({ sessionId });
+      }
+      onForgotten();
+    } catch {
+      setError(t("errors.forget"));
+    } finally {
+      setLoading(false);
+      setMenuOpen(false);
+    }
+  }
 
   return (
-    <Tooltip.Root delayDuration={300}>
+    <div>
       {samlData && <AutoSubmitForm url={samlData.url} fields={samlData.fields} />}
-      <Tooltip.Trigger asChild>
+      <div className="border-divider-light dark:border-divider-dark relative flex min-h-[72px] rounded-md border transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--auth-focus)] hover:bg-black/5 dark:hover:bg-white/5">
         <button
-          onClick={async () => {
-            if (valid && session?.factors?.user) {
-              const sessionPayload: ContinueWithSessionCommand = session;
-              if (requestId) {
-                sessionPayload.requestId = requestId;
-              }
-
-              const callbackResponse = await continueWithSession(sessionPayload);
-
-              handleServerActionResponse(callbackResponse, router, setSamlData, (e) => setError(e));
-            } else if (session.factors?.user) {
-              setLoading(true);
-              try {
-                const res = await sendLoginname({
-                  loginName: session.factors?.user?.loginName,
-                  organization: session.factors.user.organizationId,
-                  requestId: requestId,
-                });
-
-                handleServerActionResponse(res, router, setSamlData, (e) => setError(e));
-              } catch {
-                setError("An internal error occurred");
-              } finally {
-                setLoading(false);
-              }
-            }
-          }}
-          className="group border-divider-light bg-background-light-400 dark:bg-background-dark-400 flex flex-row items-center rounded-md border px-4 py-2 transition-all hover:shadow-lg dark:hover:bg-white/10"
+          type="button"
+          disabled={loading}
+          onClick={selectAccount}
+          className="group flex min-w-0 flex-1 items-center gap-3 rounded-l-md px-4 py-3 text-left focus-visible:outline-none disabled:opacity-60"
         >
-          <div className="pr-4">
-            <Avatar
-              size="small"
-              loginName={session.factors?.user?.loginName as string}
-              name={session.factors?.user?.displayName ?? ""}
-            />
-          </div>
-
-          <div className="flex flex-col items-start overflow-hidden">
-            <span className="">{session.factors?.user?.displayName}</span>
-            <span className="text-xs text-ellipsis opacity-80">{session.factors?.user?.loginName}</span>
-            {valid ? (
-              <span className="text-xs text-ellipsis opacity-80">
-                <Translated i18nKey="verified" namespace="accounts" />{" "}
-                {verifiedAt && moment(timestampDate(verifiedAt)).fromNow()}
-              </span>
-            ) : (
-              verifiedAt && (
-                <span className="text-xs text-ellipsis opacity-80">
-                  <Translated i18nKey="expired" namespace="accounts" />{" "}
-                  {session.expirationDate && moment(timestampDate(session.expirationDate)).fromNow()}
-                </span>
-              )
-            )}
-          </div>
-
-          <span className="flex-grow"></span>
-          <div className="relative flex flex-row items-center">
-            {valid ? (
-              <div className="absolute right-6 mx-2 h-2 w-2 transform rounded-full bg-green-500 transition-all group-hover:right-6 sm:right-0"></div>
-            ) : (
-              <div className="absolute right-6 mx-2 h-2 w-2 transform rounded-full bg-red-500 transition-all group-hover:right-6 sm:right-0"></div>
-            )}
-
-            <XCircleIcon
-              className="h-5 w-5 opacity-50 transition-all group-hover:block hover:opacity-100 sm:hidden"
-              onClick={async (event: React.MouseEvent) => {
-                event.preventDefault();
-                event.stopPropagation();
-                await clearSessionId(session.id);
-                reload();
-              }}
-            />
-          </div>
-        </button>
-      </Tooltip.Trigger>
-      {valid && session.expirationDate && (
-        <Tooltip.Portal>
-          <Tooltip.Content
-            className="bg-background-light-500 dark:bg-background-dark-500 z-50 rounded-md border px-3 py-2 text-xs text-black shadow-xl select-none dark:border-white/20 dark:text-white"
-            sideOffset={5}
+          <Avatar size="base" loginName={group.loginName} name={group.displayName} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{group.displayName}</span>
+            <span className="block truncate text-sm opacity-75">{group.loginName}</span>
+            {group.organizationName && <span className="block truncate text-xs opacity-65">{group.organizationName}</span>}
+          </span>
+          <span
+            className={`hidden shrink-0 rounded border px-2 py-1 text-xs sm:block ${
+              group.valid ? "border-emerald-500/50 text-emerald-700 dark:text-emerald-300" : "border-current opacity-65"
+            }`}
           >
-            Expires {moment(timestampDate(session.expirationDate)).fromNow()}
-            <Tooltip.Arrow className="fill-white dark:fill-white/20" />
-          </Tooltip.Content>
-        </Tooltip.Portal>
-      )}
-    </Tooltip.Root>
+            {status}
+          </span>
+          {group.valid ? <ArrowRightIcon className="h-5 w-5 shrink-0" /> : <ArrowPathIcon className="h-5 w-5 shrink-0" />}
+        </button>
+
+        <div className="relative flex items-center pr-2">
+          <button
+            type="button"
+            aria-label={t("accountMenu", { name: group.displayName })}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className="flex h-11 w-11 items-center justify-center rounded-md opacity-70 hover:bg-black/10 hover:opacity-100 focus-visible:outline-none dark:hover:bg-white/10"
+          >
+            <EllipsisHorizontalIcon className="h-5 w-5" />
+          </button>
+          {menuOpen && (
+            <div className="auth-panel absolute top-[calc(100%-4px)] right-2 z-20 min-w-40 rounded-md border p-1 shadow-xl">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={forgetAccount}
+                className="min-h-11 w-full rounded px-3 py-2 text-left text-sm hover:bg-black/5 focus-visible:outline-none disabled:opacity-60 dark:hover:bg-white/10"
+              >
+                {t("forget")}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+      <p className="mt-1 px-1 text-xs sm:hidden">{status}</p>
+      {error && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>}
+    </div>
   );
 }

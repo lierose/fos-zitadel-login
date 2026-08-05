@@ -9,7 +9,18 @@
     "addAnother": "添加另一个账户",
     "noResults": "未找到账户",
     "verified": "已验证",
-    "expired": "已过期"
+    "expired": "已过期",
+    "available": "可用账户",
+    "expiredSessions": "已过期的会话",
+    "activeNow": "当前活跃",
+    "verifiedStatus": "已验证 {time}",
+    "expiredStatus": "已过期 {time}",
+    "forget": "忘记账户",
+    "accountMenu": "{name} 的账户选项",
+    "errors": {
+      "internal": "发生内部错误",
+      "forget": "无法忘记该账户"
+    }
   },
   "logout": {
     "title": "注销",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "不允许使用 Passkey！请联系管理员了解更多信息。",
       "couldNotFindIdentityProvider": "找不到身份提供者。",
       "userNotActive": "用户未激活。请联系管理员了解更多信息。"
-    }
+    },
+    "placeholder": "name@company.com",
+    "backToAccounts": "返回账户"
   },
   "zitadel": {
     "errors": {
@@ -377,6 +390,13 @@
     "error": {
       "title": "错误",
       "description": "登录时发生错误。"
+    },
+    "portal": {
+      "applications": "您的应用",
+      "searchLabel": "搜索应用",
+      "searchPlaceholder": "搜索应用",
+      "searchEmpty": "没有符合搜索条件的应用",
+      "securitySettings": "安全设置"
     }
   },
   "verify": {

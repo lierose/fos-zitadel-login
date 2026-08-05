@@ -41,23 +41,23 @@ export function LanguageSwitcher({ languages }: { languages: Lang[] }) {
   };
 
   return (
-    <div className="w-32">
+    <div className="w-32 max-w-[calc(100vw-11.75rem)] min-w-0 sm:max-w-none">
       <Listbox value={selected} onChange={handleChange}>
         <ListboxButton
           className={clsx(
-            `relative block w-full py-1.5 pr-8 pl-3 text-left text-sm/6 text-black dark:text-white ${switcherRoundness}`,
+            `relative box-border block min-h-11 w-full max-w-full overflow-hidden py-2.5 pr-8 pl-3 text-left text-sm/6 text-black dark:text-white ${switcherRoundness}`,
             cardAppearance,
             "focus:outline-none data-[focus]:outline-2 data-[focus]:-outline-offset-2 data-[focus]:outline-white/25",
           )}
         >
-          {selected.name}
-          <ChevronDownIcon className="group pointer-events-none absolute top-2.5 right-2.5 size-4" aria-hidden="true" />
+          <span className="block truncate">{selected.name}</span>
+          <ChevronDownIcon className="group pointer-events-none absolute top-3.5 right-2.5 size-4" aria-hidden="true" />
         </ListboxButton>
         <ListboxOptions
           anchor="bottom"
           transition
           className={clsx(
-            `bg-background-light-500 dark:bg-background-dark-500 w-[var(--button-width)] rounded-md border border-black/5 p-1 [--anchor-gap:var(--spacing-1)] focus:outline-none dark:border-white/5`,
+            `bg-background-light-500 dark:bg-background-dark-500 z-50 w-[var(--button-width)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-black/5 p-1 [--anchor-gap:var(--spacing-1)] focus:outline-none dark:border-white/5`,
             "transition duration-100 ease-in data-[leave]:data-[closed]:opacity-0",
           )}
         >

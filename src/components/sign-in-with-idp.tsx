@@ -71,9 +71,13 @@ export function SignInWithIdp({
     <div className="flex w-full flex-col space-y-2 text-sm">
       {state?.samlData && <AutoSubmitForm url={state.samlData.url} fields={state.samlData.fields} />}
       {showLabel && (
-        <p className="ztdl-p text-center">
-          <Translated i18nKey="orSignInWith" namespace="idp" />
-        </p>
+        <div className="flex items-center gap-4 py-2">
+          <span className="h-px flex-1 bg-[var(--auth-panel-border)]" />
+          <p className="ztdl-p text-center whitespace-nowrap">
+            <Translated i18nKey="orSignInWith" namespace="idp" />
+          </p>
+          <span className="h-px flex-1 bg-[var(--auth-panel-border)]" />
+        </div>
       )}
       {!!identityProviders?.length && identityProviders?.map(renderIDPButton)}
       {state?.error && (

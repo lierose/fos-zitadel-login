@@ -6,13 +6,28 @@ Keep this file updated when code changes. It is the source for release notes.
 
 - Add a server-rendered application portal that reads its catalog from `APP_CATALOG_JSON` and shows applications based
   on the signed-in user's active project role assignments in ZITADEL.
-- Add theme-specific local brand logos and explicit `authenticated` catalog visibility for links such as Nomad that
-  should be shown after a fully authenticated login even when the target does not yet use ZITADEL OIDC.
+- Add theme-specific local brand logos for applications such as Nomad.
+- Add the official light and dark IFA logo assets and a reusable inline-SVG network background.
+- Replace the ZITADEL browser, Apple touch, Android, and Windows favicons with IFA wordmark icons derived from the
+  official SVG artwork.
+- Add localized client-side application search whenever multiple authorized portal entries are visible.
 
 ## Changed
 
+- Require an active authorization for the exact configured ZITADEL project for every portal entry, including targets
+  that do not use ZITADEL OIDC or SAML themselves.
+- Redesign authentication, account selection, and the application portal as one responsive IFA interface with
+  task-specific panel widths and shared accessible controls.
+- Group remembered sessions by user and organization, separate available and expired accounts, and place account
+  removal in an overflow menu.
+
 ## Fixed
 
+- Bundle IFA theme logos through Next.js static media so reverse proxies only need the existing `/_next/` asset route,
+  and prevent account avatars from expanding across the session row.
+- Preserve the user's persisted light, dark, or system selection between login pages when branding does not explicitly
+  force a theme.
+- Keep the language selector inside the shared footer frame at narrow viewport widths.
 - Fetch effective login settings on every request so identity-provider and MFA
   policy changes appear without waiting for the API cache or restarting Login.
 
@@ -22,3 +37,5 @@ Keep this file updated when code changes. It is the source for release notes.
 
 - Grant the login client `user.grant.read` and configure FOS, Smart Home Connect, Security Console, Deployment Buddy,
   Grafana, and Temporal through the server-only `APP_CATALOG_JSON` deployment variable.
+- Grant the login client `org.read` to show organization names when a user has remembered sessions in multiple
+  organizations. Missing access falls back to organization IDs without blocking login.

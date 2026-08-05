@@ -2,6 +2,7 @@
 
 import { useThemeConfig } from "@/lib/theme-hooks";
 import { ReactNode } from "react";
+import { NetworkBackground } from "./network-background";
 
 /**
  * BackgroundWrapper component handles applying background images from theme configuration.
@@ -20,8 +21,9 @@ export function BackgroundWrapper({ children, className = "" }: { children: Reac
     : {};
 
   return (
-    <div className={className} style={backgroundStyle}>
-      {children}
+    <div className={`auth-background ${className}`} style={backgroundStyle}>
+      <NetworkBackground />
+      <div className="auth-background-content">{children}</div>
     </div>
   );
 }

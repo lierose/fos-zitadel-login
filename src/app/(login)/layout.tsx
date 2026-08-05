@@ -50,9 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Tooltip.Provider>
             <Suspense
               fallback={
-                <BackgroundWrapper
-                  className={`bg-background-light-500 dark:bg-background-dark-700 relative flex min-h-screen flex-col justify-center`}
-                >
+                <BackgroundWrapper className="relative flex min-h-screen flex-col justify-center">
                   <div className="relative mx-auto w-full max-w-[440px] py-8">
                     <Skeleton>
                       <div className="h-40"></div>
@@ -65,12 +63,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               }
             >
               <LanguageProvider>
-                <BackgroundWrapper
-                  className={`bg-background-light-500 dark:bg-background-dark-700 relative flex min-h-screen flex-col justify-center`}
-                >
-                  <div className="relative mx-auto w-full max-w-[1200px] py-8">
+                <BackgroundWrapper className="relative flex min-h-screen flex-col justify-center">
+                  <div className="relative mx-auto w-full max-w-[1320px] py-4 sm:py-8">
                     <div>{children}</div>
-                    <div className="mx-auto flex max-w-[440px] flex-row items-center justify-end space-x-4 px-4 py-4 md:max-w-full md:px-8">
+                    <div className="auth-footer mx-auto mt-1 flex w-fit max-w-[calc(100vw-2rem)] flex-row items-center gap-1.5 rounded-full p-[5px]">
                       <LanguageSwitcher languages={languages} />
                       <ThemeSwitch />
                     </div>

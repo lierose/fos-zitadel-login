@@ -110,7 +110,9 @@ export const ThemeWrapper = ({ children, branding }: Props) => {
         case ThemeMode.AUTO:
         case ThemeMode.UNSPECIFIED:
         default:
-          setNextTheme("system");
+          // The theme switch is available for AUTO and UNSPECIFIED branding.
+          // Let next-themes restore the user's persisted light/dark/system choice
+          // instead of resetting it to system whenever a new page mounts.
           break;
       }
     }

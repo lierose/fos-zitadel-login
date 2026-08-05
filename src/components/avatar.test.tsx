@@ -77,6 +77,14 @@ describe("Avatar Component", () => {
       });
     });
 
+    it("keeps the base avatar square instead of growing with its account row", () => {
+      const { container } = render(<Avatar size="base" name="Test User" loginName="test@example.com" />);
+      const avatar = container.firstChild as HTMLElement;
+
+      expect(avatar).toHaveClass("!h-[38px]", "!w-[38px]", "aspect-square", "flex-shrink-0");
+      expect(avatar).not.toHaveClass("h-full", "w-full");
+    });
+
     it("should render with shadow prop", () => {
       const { container } = render(<Avatar name="Test User" loginName="test@example.com" shadow={true} />);
       expect(container.firstChild).toBeTruthy();

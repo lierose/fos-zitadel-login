@@ -1,8 +1,9 @@
 "use client";
 
-import { timestampDate } from "@zitadel/client";
+import { groupAccountSessions } from "@/lib/account-sessions";
+import { ChevronDownIcon } from "@heroicons/react/24/outline";
 import { Session } from "@zitadel/proto/zitadel/session/v2/session_pb";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert } from "./alert";
 import { SessionItem } from "./session-item";
 import { Translated } from "./translated";
@@ -10,37 +11,81 @@ import { Translated } from "./translated";
 type Props = {
   sessions: Session[];
   requestId?: string;
+  organizationNames?: Record<string, string>;
 };
 
-export function SessionsList({ sessions, requestId }: Props) {
+export function SessionsList({ sessions, requestId, organizationNames = {} }: Props) {
   const [list, setList] = useState<Session[]>(sessions);
-  return sessions ? (
-    <div className="flex flex-col space-y-2">
-      {list
-        .filter((session) => session?.factors?.user?.loginName)
-        // sort by change date descending
-        .sort((a, b) => {
-          const dateA = a.changeDate ? timestampDate(a.changeDate).getTime() : 0;
-          const dateB = b.changeDate ? timestampDate(b.changeDate).getTime() : 0;
-          return dateB - dateA;
-        })
-        // TODO: add sorting to move invalid sessions to the bottom
-        .map((session, index) => {
-          return (
-            <SessionItem
-              session={session}
-              requestId={requestId}
-              reload={() => {
-                setList(list.filter((s) => s.id !== session.id));
-              }}
-              key={"session-" + index}
-            />
-          );
-        })}
+  const groups = useMemo(() => groupAccountSessions(list, organizationNames), [list, organizationNames]);
+  const available = groups.filter(({ valid }) => valid);
+  const expired = groups.filter(({ valid }) => !valid);
+  const [expiredOpen, setExpiredOpen] = useState(expired.length === 1);
+
+  useEffect(() => {
+    setExpiredOpen(expired.length === 1);
+  }, [expired.length]);
+
+  const forgetGroup = (sessionIds: string[]) => {
+    const ids = new Set(sessionIds);
+    setList((current) => current.filter((session) => !ids.has(session.id)));
+  };
+
+  if (!groups.length) {
+    return (
+      <Alert>
+        <Translated i18nKey="noResults" namespace="accounts" />
+      </Alert>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {available.length > 0 && (
+        <section aria-labelledby="available-accounts-heading" className="flex flex-col gap-2">
+          <h2 id="available-accounts-heading" className="text-sm font-medium opacity-80">
+            <Translated i18nKey="available" namespace="accounts" />
+          </h2>
+          <div className="flex flex-col gap-2">
+            {available.map((group) => (
+              <SessionItem
+                key={group.key}
+                group={group}
+                requestId={requestId}
+                onForgotten={() => forgetGroup(group.sessionIds)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {expired.length > 0 && (
+        <section className="border-divider-light dark:border-divider-dark overflow-visible rounded-md border">
+          <button
+            type="button"
+            aria-expanded={expiredOpen}
+            onClick={() => setExpiredOpen((open) => !open)}
+            className="flex min-h-12 w-full items-center gap-3 rounded-md px-4 py-3 text-left text-sm font-medium focus-visible:outline-none"
+          >
+            <span className="flex-1">
+              <Translated i18nKey="expiredSessions" namespace="accounts" />
+            </span>
+            <span className="rounded border px-2 py-0.5 text-xs opacity-80">{expired.length}</span>
+            <ChevronDownIcon className={`h-4 w-4 transition-transform ${expiredOpen ? "rotate-180" : ""}`} />
+          </button>
+          {expiredOpen && (
+            <div className="border-divider-light dark:border-divider-dark flex flex-col gap-2 border-t p-2">
+              {expired.map((group) => (
+                <SessionItem
+                  key={group.key}
+                  group={group}
+                  requestId={requestId}
+                  onForgotten={() => forgetGroup(group.sessionIds)}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
-  ) : (
-    <Alert>
-      <Translated i18nKey="noResults" namespace="accounts" />
-    </Alert>
   );
 }

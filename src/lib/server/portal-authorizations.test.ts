@@ -43,10 +43,20 @@ describe("matchAppsToAuthorizations", () => {
     expect(matchAppsToAuthorizations([app({ allowedRoles: [] })], [authorization()])).toEqual([]);
   });
 
-  it("shows explicitly authenticated apps without a project authorization", () => {
-    expect(
-      matchAppsToAuthorizations([app({ id: "nomad", projectId: undefined, visibility: "authenticated" })], []),
-    ).toHaveLength(1);
+  it("requires an active project authorization even when no role allowlist is configured", () => {
+    const nomad = app({ id: "nomad", projectId: "project-nomad" });
+    expect(matchAppsToAuthorizations([nomad], [])).toEqual([]);
+    expect(matchAppsToAuthorizations([nomad], [authorization({ projectId: "project-nomad" })])).toHaveLength(1);
+  });
+
+  it("can expose multiple apps through one project authorization", () => {
+    const catalog = [
+      app({ id: "fos", name: "FOS", projectId: "project-fos" }),
+      app({ id: "security-console", name: "Security Console", projectId: "project-fos" }),
+    ];
+
+    expect(matchAppsToAuthorizations(catalog, [authorization({ projectId: "project-fos" })])).toHaveLength(2);
+    expect(matchAppsToAuthorizations(catalog, [authorization({ projectId: "other" })])).toEqual([]);
   });
 
   it("combines multiple assignments in the same project and sorts by order then name", () => {

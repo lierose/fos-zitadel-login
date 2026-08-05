@@ -870,6 +870,37 @@ export async function getDefaultOrg({ serviceConfig }: WithServiceConfig): Promi
     : fetcher();
 }
 
+export async function getOrganizationByID({
+  serviceConfig,
+  organizationId,
+}: WithServiceConfig<{ organizationId: string }>): Promise<Organization | null> {
+  const fetcher = async () => {
+    const orgService: Client<typeof OrganizationService> = await createServiceForHost(OrganizationService, serviceConfig);
+
+    return orgService
+      .listOrganizations(
+        {
+          queries: [
+            {
+              query: {
+                case: "idQuery",
+                value: { id: organizationId },
+              },
+            },
+          ],
+        },
+        {},
+      )
+      .then((resp) => resp.result[0] ?? null);
+  };
+
+  return freshCache(
+    instanceCacheKey(serviceConfig, `getOrganizationByID-${organizationId}`),
+    fetcher,
+    getTTLForKey("getOrganizationByID", defaultCacheTTL),
+  );
+}
+
 export async function getOrgsByDomain({ serviceConfig, domain }: WithServiceConfig<{ domain: string }>) {
   const orgService: Client<typeof OrganizationService> = await createServiceForHost(OrganizationService, serviceConfig);
 

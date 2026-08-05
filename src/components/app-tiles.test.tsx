@@ -1,24 +1,42 @@
 // @vitest-environment jsdom
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, describe, expect, it } from "vitest";
 import { AppTiles } from "./app-tiles";
+
+afterEach(cleanup);
+
+const messages = {
+  signedin: {
+    portal: {
+      applications: "Your applications",
+      searchLabel: "Search applications",
+      searchPlaceholder: "Search applications",
+      searchEmpty: "No applications match your search",
+    },
+  },
+};
+
+function renderTiles(apps: React.ComponentProps<typeof AppTiles>["apps"]) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <AppTiles apps={apps} />
+    </NextIntlClientProvider>,
+  );
+}
 
 describe("AppTiles", () => {
   it("renders theme-specific local brand assets", () => {
-    const { container } = render(
-      <AppTiles
-        apps={[
-          {
-            id: "nomad",
-            name: "Nomad",
-            url: "https://nomad.example.se",
-            visibility: "authenticated",
-            icon: "/brands/nomad_onLight.svg",
-            iconDark: "/brands/nomad_onDark.svg",
-          },
-        ]}
-      />,
-    );
+    const { container } = renderTiles([
+      {
+        id: "nomad",
+        name: "Nomad",
+        url: "https://nomad.example.se",
+        projectId: "project-nomad",
+        icon: "/brands/nomad_onLight.svg",
+        iconDark: "/brands/nomad_onDark.svg",
+      },
+    ]);
 
     const images = container.querySelectorAll("img");
     expect(images).toHaveLength(2);
@@ -29,10 +47,46 @@ describe("AppTiles", () => {
   });
 
   it("falls back to initials when no logo is configured", () => {
-    const { getByText } = render(
-      <AppTiles apps={[{ id: "deployment-buddy", name: "Deployment Buddy", url: "https://deploy.example.se" }]} />,
-    );
+    const { getByText } = renderTiles([
+      {
+        id: "deployment-buddy",
+        name: "Deployment Buddy",
+        url: "https://deploy.example.se",
+        projectId: "project-deployment-buddy",
+      },
+    ]);
 
     expect(getByText("DB")).toBeInTheDocument();
+  });
+
+  it("shows search for multiple apps and filters names and descriptions case-insensitively", () => {
+    const apps = Array.from({ length: 4 }, (_, index) => ({
+      id: `app-${index}`,
+      name: index === 2 ? "Grafana" : `Application ${index}`,
+      description: index === 3 ? "Workflow Administration" : "Standard tool",
+      url: `https://app-${index}.example.se`,
+      projectId: `project-${index}`,
+    }));
+    const { getByRole, queryByText, getByText } = renderTiles(apps);
+    const search = getByRole("searchbox", { name: "Search applications" });
+
+    fireEvent.change(search, { target: { value: "GRAFANA" } });
+    expect(getByText("Grafana")).toBeInTheDocument();
+    expect(queryByText("Application 1")).not.toBeInTheDocument();
+
+    fireEvent.change(search, { target: { value: "workflow" } });
+    expect(getByText("Application 3")).toBeInTheDocument();
+  });
+
+  it("does not show search for a single app", () => {
+    const apps = Array.from({ length: 1 }, (_, index) => ({
+      id: `app-${index}`,
+      name: `Application ${index}`,
+      url: `https://app-${index}.example.se`,
+      projectId: `project-${index}`,
+    }));
+    const { queryByRole } = renderTiles(apps);
+
+    expect(queryByRole("searchbox")).not.toBeInTheDocument();
   });
 });

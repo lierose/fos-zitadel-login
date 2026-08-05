@@ -9,7 +9,18 @@
     "addAnother": "Ein weiteres Konto hinzufügen",
     "noResults": "Keine Konten gefunden",
     "verified": "verifiziert",
-    "expired": "abgelaufen"
+    "expired": "abgelaufen",
+    "available": "Verfügbare Konten",
+    "expiredSessions": "Abgelaufene Sitzungen",
+    "activeNow": "Jetzt aktiv",
+    "verifiedStatus": "Bestätigt {time}",
+    "expiredStatus": "Abgelaufen {time}",
+    "forget": "Konto vergessen",
+    "accountMenu": "Kontooptionen für {name}",
+    "errors": {
+      "internal": "Ein interner Fehler ist aufgetreten",
+      "forget": "Das Konto konnte nicht vergessen werden"
+    }
   },
   "logout": {
     "title": "Logout",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Passkeys nicht zulässig! Wenden Sie sich für weitere Informationen an Ihren Administrator.",
       "couldNotFindIdentityProvider": "Identitätsanbieter konnte nicht gefunden werden.",
       "userNotActive": "Das Benutzerkonto ist inaktiv. Wenden Sie sich für weitere Informationen an Ihren Administrator."
-    }
+    },
+    "placeholder": "name@unternehmen.de",
+    "backToAccounts": "Zurück zu den Konten"
   },
   "zitadel": {
     "errors": {
@@ -377,6 +390,13 @@
     "error": {
       "title": "Fehler",
       "description": "Ein Fehler ist aufgetreten."
+    },
+    "portal": {
+      "applications": "Ihre Anwendungen",
+      "searchLabel": "Anwendungen suchen",
+      "searchPlaceholder": "Anwendungen suchen",
+      "searchEmpty": "Keine Anwendung entspricht Ihrer Suche",
+      "securitySettings": "Sicherheitseinstellungen"
     }
   },
   "verify": {

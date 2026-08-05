@@ -9,7 +9,18 @@
     "addAnother": "Başka hesap ekle",
     "noResults": "Hesap bulunamadı",
     "verified": "doğrulandı",
-    "expired": "süresi doldu"
+    "expired": "süresi doldu",
+    "available": "Kullanılabilir hesaplar",
+    "expiredSessions": "Süresi dolmuş oturumlar",
+    "activeNow": "Şimdi etkin",
+    "verifiedStatus": "Doğrulandı {time}",
+    "expiredStatus": "Süresi doldu {time}",
+    "forget": "Hesabı unut",
+    "accountMenu": "{name} için hesap seçenekleri",
+    "errors": {
+      "internal": "Dahili bir hata oluştu",
+      "forget": "Hesap unutulamadı"
+    }
   },
   "logout": {
     "title": "Çıkış",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Passkey'ler izin verilmiyor! Daha fazla bilgi için yöneticinizle iletişime geçin.",
       "couldNotFindIdentityProvider": "Kimlik sağlayıcı bulunamadı.",
       "userNotActive": "Kullanıcı aktif değil. Daha fazla bilgi için yöneticinizle iletişime geçin."
-    }
+    },
+    "placeholder": "ad@sirket.com",
+    "backToAccounts": "Hesaplara dön"
   },
   "zitadel": {
     "errors": {
@@ -377,6 +390,13 @@
     "error": {
       "title": "Hata",
       "description": "Giriş yapılmaya çalışılırken bir hata oluştu."
+    },
+    "portal": {
+      "applications": "Uygulamalarınız",
+      "searchLabel": "Uygulama ara",
+      "searchPlaceholder": "Uygulama ara",
+      "searchEmpty": "Aramanızla eşleşen uygulama yok",
+      "securitySettings": "Güvenlik ayarları"
     }
   },
   "verify": {

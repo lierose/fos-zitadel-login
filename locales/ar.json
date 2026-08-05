@@ -9,7 +9,18 @@
     "addAnother": "إضافة حساب آخر",
     "noResults": "لم يتم العثور على حسابات",
     "verified": "تم التحقق",
-    "expired": "منتهي الصلاحية"
+    "expired": "منتهي الصلاحية",
+    "available": "الحسابات المتاحة",
+    "expiredSessions": "الجلسات المنتهية",
+    "activeNow": "نشط الآن",
+    "verifiedStatus": "تم التحقق {time}",
+    "expiredStatus": "انتهت {time}",
+    "forget": "نسيان الحساب",
+    "accountMenu": "خيارات حساب {name}",
+    "errors": {
+      "internal": "حدث خطأ داخلي",
+      "forget": "تعذر نسيان الحساب"
+    }
   },
   "logout": {
     "title": "تسجيل الخروج",
@@ -52,7 +63,9 @@
       "passkeysNotAllowed": "مفاتيح المرور غير مسموح بها! اتصل بالمسؤول لمزيد من المعلومات.",
       "couldNotFindIdentityProvider": "تعذر العثور على مزود الهوية.",
       "userNotActive": "المستخدم غير نشط. اتصل بالمسؤول لمزيد من المعلومات."
-    }
+    },
+    "placeholder": "name@company.com",
+    "backToAccounts": "العودة إلى الحسابات"
   },
   "zitadel": {
     "errors": {
@@ -376,6 +389,13 @@
     "error": {
       "title": "خطأ",
       "description": "حدث خطأ أثناء محاولة تسجيل الدخول."
+    },
+    "portal": {
+      "applications": "تطبيقاتك",
+      "searchLabel": "البحث في التطبيقات",
+      "searchPlaceholder": "البحث في التطبيقات",
+      "searchEmpty": "لا توجد تطبيقات تطابق بحثك",
+      "securitySettings": "إعدادات الأمان"
     }
   },
   "verify": {

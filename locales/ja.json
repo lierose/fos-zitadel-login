@@ -9,7 +9,18 @@
     "addAnother": "別のアカウントを追加",
     "noResults": "アカウントが見つかりません",
     "verified": "認証済み",
-    "expired": "期限切れ"
+    "expired": "期限切れ",
+    "available": "利用可能なアカウント",
+    "expiredSessions": "期限切れのセッション",
+    "activeNow": "現在アクティブ",
+    "verifiedStatus": "確認済み {time}",
+    "expiredStatus": "期限切れ {time}",
+    "forget": "アカウントを削除",
+    "accountMenu": "{name} のアカウントオプション",
+    "errors": {
+      "internal": "内部エラーが発生しました",
+      "forget": "アカウントを削除できませんでした"
+    }
   },
   "logout": {
     "title": "ログアウト",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "パスキーは許可されていません！詳細については管理者にお問い合わせください。",
       "couldNotFindIdentityProvider": "IDプロバイダーが見つかりませんでした。",
       "userNotActive": "ユーザーはアクティブではありません。詳細については管理者にお問い合わせください。"
-    }
+    },
+    "placeholder": "name@company.com",
+    "backToAccounts": "アカウントに戻る"
   },
   "password": {
     "verify": {
@@ -370,6 +383,13 @@
     "error": {
       "title": "エラー",
       "description": "サインインの際にエラーが発生しました。"
+    },
+    "portal": {
+      "applications": "アプリケーション",
+      "searchLabel": "アプリケーションを検索",
+      "searchPlaceholder": "アプリケーションを検索",
+      "searchEmpty": "検索に一致するアプリケーションはありません",
+      "securitySettings": "セキュリティ設定"
     }
   },
   "verify": {

@@ -9,7 +9,18 @@
     "addAnother": "Nog een account toevoegen",
     "noResults": "Geen accounts gevonden",
     "verified": "geverifieerd",
-    "expired": "verlopen"
+    "expired": "verlopen",
+    "available": "Beschikbare accounts",
+    "expiredSessions": "Verlopen sessies",
+    "activeNow": "Nu actief",
+    "verifiedStatus": "Geverifieerd {time}",
+    "expiredStatus": "Verlopen {time}",
+    "forget": "Account vergeten",
+    "accountMenu": "Accountopties voor {name}",
+    "errors": {
+      "internal": "Er is een interne fout opgetreden",
+      "forget": "Het account kon niet worden vergeten"
+    }
   },
   "logout": {
     "title": "Uitloggen",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Passkeys niet toegestaan! Neem contact op met jouw beheerder voor meer informatie.",
       "couldNotFindIdentityProvider": "Kon identiteitsprovider niet vinden.",
       "userNotActive": "Gebruiker is niet actief. Neem contact op met jouw beheerder voor meer informatie."
-    }
+    },
+    "placeholder": "naam@bedrijf.nl",
+    "backToAccounts": "Terug naar accounts"
   },
   "zitadel": {
     "errors": {
@@ -375,6 +388,13 @@
     "error": {
       "title": "Fout",
       "description": "Er is een fout opgetreden tijdens het aanmelden."
+    },
+    "portal": {
+      "applications": "Uw applicaties",
+      "searchLabel": "Applicaties zoeken",
+      "searchPlaceholder": "Applicaties zoeken",
+      "searchEmpty": "Geen applicaties komen overeen met uw zoekopdracht",
+      "securitySettings": "Beveiligingsinstellingen"
     }
   },
   "verify": {

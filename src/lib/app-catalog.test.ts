@@ -26,26 +26,11 @@ describe("parseAppCatalog", () => {
     expect(() => parseAppCatalog(JSON.stringify([entry]))).toThrow(field);
   });
 
-  it("accepts an explicitly authenticated app without a ZITADEL project", () => {
-    const entry = {
-      id: "nomad",
-      name: "Nomad",
-      url: "https://nomad.example.se",
-      visibility: "authenticated",
-      icon: "/brands/nomad_onLight.svg",
-      iconDark: "/brands/nomad_onDark.svg",
-    };
-    expect(parseAppCatalog(JSON.stringify([entry]), { production: true })).toEqual([
-      { ...entry, url: "https://nomad.example.se/" },
-    ]);
-  });
-
-  it("rejects implicit public visibility and ambiguous authenticated entries", () => {
+  it("rejects entries without a project and unsupported visibility overrides", () => {
     expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, projectId: undefined }]))).toThrow("projectId");
     expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, visibility: "authenticated" }]))).toThrow(
-      "must not set projectId or allowedRoles",
+      "visibility is not supported",
     );
-    expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, visibility: "public" }]))).toThrow("visibility");
   });
 
   it("rejects duplicate ids", () => {

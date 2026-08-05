@@ -33,7 +33,7 @@ export const BaseButton = forwardRef<HTMLButtonElement, SignInWithIdentityProvid
       ref={ref}
       disabled={formStatus.pending}
       className={clsx(
-        `text-text-light-500 focus:border-primary-light-500 dark:text-text-dark-500 focus:dark:border-primary-dark-500 flex flex-1 cursor-pointer flex-row items-center px-4 text-sm transition-all outline-none hover:border-black hover:dark:border-white`,
+        `text-text-light-500 dark:text-text-dark-500 flex min-h-12 flex-1 cursor-pointer flex-row items-center border px-4 text-sm transition-all outline-none hover:border-[var(--auth-focus)] focus-visible:border-[var(--auth-focus)] focus-visible:ring-2 focus-visible:ring-[var(--auth-focus)]`,
         buttonRoundness,
         idpButtonAppearance,
         `bg-background-light-400 dark:bg-background-dark-500`, // Keep background as fallback for non-glass themes

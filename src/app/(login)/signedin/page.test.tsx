@@ -107,7 +107,7 @@ describe("signed-in portal page", () => {
   it("shows one available app as a clickable choice for a valid session", async () => {
     await renderPage();
     expect(screen.getByRole("link", { name: "FOS" })).toHaveAttribute("href", "https://fos.example.se");
-    expect(screen.getByText("signedin.portal.enableMfa")).toBeInTheDocument();
+    expect(screen.getByText("signedin.portal.securitySettings")).toBeInTheDocument();
     expect(getAppCatalog).toHaveBeenCalledOnce();
   });
 

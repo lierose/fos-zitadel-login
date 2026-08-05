@@ -9,7 +9,18 @@
     "addAnother": "Dodaj kolejne konto",
     "noResults": "Nie znaleziono kont",
     "verified": "zweryfikowany",
-    "expired": "wygasł"
+    "expired": "wygasł",
+    "available": "Dostępne konta",
+    "expiredSessions": "Wygasłe sesje",
+    "activeNow": "Aktywne teraz",
+    "verifiedStatus": "Zweryfikowano {time}",
+    "expiredStatus": "Wygasło {time}",
+    "forget": "Zapomnij konto",
+    "accountMenu": "Opcje konta {name}",
+    "errors": {
+      "internal": "Wystąpił błąd wewnętrzny",
+      "forget": "Nie można było zapomnieć konta"
+    }
   },
   "logout": {
     "title": "Wyloguj się",
@@ -51,7 +62,9 @@
       "passkeysNotAllowed": "Klucze dostępu są niedozwolone! Skontaktuj się z administratorem, aby uzyskać więcej informacji.",
       "couldNotFindIdentityProvider": "Nie udało się znaleźć dostawcy tożsamości.",
       "userNotActive": "Użytkownik jest nieaktywny. Skontaktuj się z administratorem, aby uzyskać więcej informacji."
-    }
+    },
+    "placeholder": "nazwa@firma.pl",
+    "backToAccounts": "Wróć do kont"
   },
   "zitadel": {
     "errors": {
@@ -377,6 +390,13 @@
     "error": {
       "title": "Błąd",
       "description": "Nie można załadować danych. Sprawdź połączenie z internetem lub spróbuj ponownie później."
+    },
+    "portal": {
+      "applications": "Twoje aplikacje",
+      "searchLabel": "Szukaj aplikacji",
+      "searchPlaceholder": "Szukaj aplikacji",
+      "searchEmpty": "Brak aplikacji pasujących do wyszukiwania",
+      "securitySettings": "Ustawienia bezpieczeństwa"
     }
   },
   "verify": {

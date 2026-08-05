@@ -11,11 +11,121 @@
   .ztdl-p {
     @apply text-text-light-secondary-500 dark:text-text-dark-secondary-500 text-sm;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--auth-focus);
+    outline-offset: 2px;
+  }
 }
 
 html {
   --background-color: #ffffff;
   --dark-background-color: #000000;
+  --auth-bg: #f2f6fa;
+  --auth-glow: rgba(255, 255, 255, 0.9);
+  --auth-line: rgba(76, 112, 153, 0.13);
+  --auth-line-strong: rgba(76, 112, 153, 0.24);
+  --auth-dot: rgba(76, 112, 153, 0.22);
+  --auth-node: rgba(239, 35, 48, 0.65);
+  --auth-panel: rgba(255, 255, 255, 0.84);
+  --auth-panel-border: rgba(76, 112, 153, 0.28);
+  --auth-panel-shadow: 0 24px 70px rgba(38, 64, 94, 0.13);
+  --auth-focus: #ef2330;
+  --auth-accent: #d71920;
+  --auth-muted: #59708e;
+}
+
+html.dark {
+  --auth-bg: #050b14;
+  --auth-glow: rgba(24, 73, 125, 0.28);
+  --auth-line: rgba(123, 153, 190, 0.17);
+  --auth-line-strong: rgba(123, 153, 190, 0.34);
+  --auth-dot: rgba(123, 153, 190, 0.3);
+  --auth-node: rgba(239, 35, 48, 0.8);
+  --auth-panel: rgba(4, 16, 32, 0.86);
+  --auth-panel-border: rgba(123, 153, 190, 0.38);
+  --auth-panel-shadow: 0 28px 90px rgba(0, 0, 0, 0.42);
+  --auth-muted: #9cb4d2;
+}
+
+.auth-background {
+  isolation: isolate;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at 50% 42%, var(--auth-glow) 0, transparent 48%),
+    radial-gradient(circle at 50% 50%, transparent 42%, rgba(0, 20, 45, 0.08) 100%), var(--auth-bg);
+  color: #0a1930;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.dark .auth-background {
+  color: #f5f8fc;
+}
+
+.auth-background-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.auth-network {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100%;
+  width: 100%;
+  opacity: 0.82;
+}
+
+.auth-network [fill="var(--auth-node)"] circle {
+  filter: drop-shadow(0 0 6px var(--auth-node));
+}
+
+.auth-panel {
+  border-color: var(--auth-panel-border) !important;
+  background: var(--auth-panel) !important;
+  box-shadow: var(--auth-panel-shadow) !important;
+  backdrop-filter: blur(18px);
+}
+
+.ifa-logo img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+}
+
+.auth-footer {
+  border: 1px solid var(--auth-panel-border);
+  background: color-mix(in srgb, var(--auth-panel) 90%, transparent);
+  box-shadow: 0 10px 32px rgba(20, 45, 75, 0.1);
+  backdrop-filter: blur(16px);
+}
+
+@media (max-width: 640px) {
+  .auth-network {
+    opacity: 0.44;
+    width: 170%;
+    transform: translateX(-20%);
+  }
+
+  .auth-panel {
+    backdrop-filter: blur(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 .form-checkbox {
