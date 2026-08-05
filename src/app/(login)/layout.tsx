@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <BackgroundWrapper className="relative flex min-h-screen flex-col justify-center">
                   <div className="relative mx-auto w-full max-w-[1320px] py-4 sm:py-8">
                     <div>{children}</div>
-                    <div className="auth-footer mx-auto mt-1 flex w-fit max-w-[calc(100vw-2rem)] flex-row items-center gap-1.5 rounded-full p-[5px]">
+                    <div className="auth-footer mx-auto mt-1 flex w-fit max-w-[calc(100vw-1rem)] flex-row items-center gap-2 rounded-full p-2">
                       <LanguageSwitcher languages={languages} />
                       <ThemeSwitch />
                     </div>

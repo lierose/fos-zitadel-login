@@ -41,7 +41,7 @@ export function LanguageSwitcher({ languages }: { languages: Lang[] }) {
   };
 
   return (
-    <div className="w-32 max-w-[calc(100vw-11.75rem)] min-w-0 sm:max-w-none">
+    <div className="w-32 max-w-[calc(100vw-11.25rem)] min-w-0 sm:max-w-none">
       <Listbox value={selected} onChange={handleChange}>
         <ListboxButton
           className={clsx(

@@ -92,10 +92,10 @@ html.dark {
 }
 
 .ifa-logo img {
-  display: block;
   height: 100%;
-  width: auto;
+  width: 100%;
   max-width: 100%;
+  object-fit: contain;
 }
 
 .auth-footer {

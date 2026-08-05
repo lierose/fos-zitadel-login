@@ -28,6 +28,7 @@ Keep this file updated when code changes. It is the source for release notes.
 - Preserve the user's persisted light, dark, or system selection between login pages when branding does not explicitly
   force a theme.
 - Keep the language selector inside the shared footer frame at narrow viewport widths.
+- Prevent both theme logo assets from rendering simultaneously and give the language/theme footer more inset space.
 - Fetch effective login settings on every request so identity-provider and MFA
   policy changes appear without waiting for the API cache or restarting Login.
 

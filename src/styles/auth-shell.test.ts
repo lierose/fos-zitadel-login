@@ -16,4 +16,11 @@ describe("IFA authentication shell styles", () => {
     expect(styles).toContain("transition-duration: 0.01ms !important");
     expect(styles).toContain("animation-duration: 0.01ms !important");
   });
+
+  it("does not override the theme logo visibility utilities", () => {
+    const logoRule = styles.match(/\.ifa-logo img\s*\{([^}]*)\}/)?.[1];
+
+    expect(logoRule).toBeDefined();
+    expect(logoRule).not.toContain("display:");
+  });
 });
