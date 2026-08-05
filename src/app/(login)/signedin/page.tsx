@@ -5,17 +5,21 @@ import { DynamicTheme } from "@/components/dynamic-theme";
 import { EnableMfaButton } from "@/components/enable-mfa-button";
 import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";
+import { AppCatalogConfigError, getAppCatalog } from "@/lib/app-catalog";
 import { resolveRedirectUri } from "@/lib/client";
 import { getMostRecentCookieWithLoginname, getSessionCookieById } from "@/lib/cookies";
 import { completeDeviceAuthorization } from "@/lib/server/device";
+import { getPublicHostWithProtocol } from "@/lib/server/host";
+import { listActiveUserAuthorizations, matchAppsToAuthorizations } from "@/lib/server/portal-authorizations";
 import { getServiceConfig } from "@/lib/service-url";
-import { loadMostRecentSession } from "@/lib/session";
-import { getBrandingSettings, getLoginSettings, getSession, ServiceConfig } from "@/lib/zitadel";
+import { isSessionValid, loadMostRecentSession } from "@/lib/session";
+import { getBrandingSettings, getSession, ServiceConfig } from "@/lib/zitadel";
 import { LogOut } from "lucide-react";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("signedin");
@@ -24,42 +28,51 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function loadSessionById(serviceConfig: ServiceConfig, sessionId: string, organization?: string) {
   const recent = await getSessionCookieById({ sessionId, organization });
+  if (!recent) return undefined;
 
-  if (!recent) {
-    return undefined;
+  try {
+    const response = await getSession({ serviceConfig, sessionId: recent.id, sessionToken: recent.token });
+    return response?.session;
+  } catch (error) {
+    const { Code, ConnectError } = await import("@connectrpc/connect");
+    if (error instanceof ConnectError && error.code === Code.NotFound) return undefined;
+    throw error;
   }
-
-  return getSession({ serviceConfig, sessionId: recent.id, sessionToken: recent.token }).then((response) => {
-    if (response?.session) {
-      return response.session;
-    }
-  });
 }
 
-export default async function Page(props: { searchParams: Promise<any> }) {
+function loginUrl(loginName?: string, organization?: string): string {
+  const params = new URLSearchParams();
+  if (loginName) params.set("loginName", loginName);
+  if (organization) params.set("organization", organization);
+  return `/loginname${params.size ? `?${params}` : ""}`;
+}
+
+function currentSignedInUrl(searchParams: Record<string, string | undefined>): string {
+  const params = new URLSearchParams();
+  Object.entries(searchParams).forEach(([key, value]) => value && params.set(key, value));
+  return `/signedin${params.size ? `?${params}` : ""}`;
+}
+
+export default async function Page(props: { searchParams: Promise<Record<string, string | undefined>> }) {
   const searchParams = await props.searchParams;
-
-  const _headers = await headers();
-  const { serviceConfig } = getServiceConfig(_headers);
-
+  const requestHeaders = await headers();
+  const { serviceConfig } = getServiceConfig(requestHeaders);
   const { loginName, requestId, organization, sessionId } = searchParams;
-
   const branding = await getBrandingSettings({ serviceConfig, organization });
+  const isDeviceFlow = requestId?.startsWith("device_") ?? false;
 
-  // complete device authorization flow if device requestId is present
-  if (requestId && requestId.startsWith("device_")) {
+  if (isDeviceFlow) {
     const cookie = sessionId
       ? await getSessionCookieById({ sessionId, organization })
-      : await getMostRecentCookieWithLoginname({
-          loginName: loginName,
-          organization: organization,
-        });
-
+      : await getMostRecentCookieWithLoginname({ loginName, organization });
     if (cookie) {
-      await completeDeviceAuthorization(requestId.replace("device_", ""), {
-        sessionId: cookie.id,
-        sessionToken: cookie.token,
-      }).catch((err) => {
+      try {
+        await completeDeviceAuthorization(requestId!.replace("device_", ""), {
+          sessionId: cookie.id,
+          sessionToken: cookie.token,
+        });
+      } catch (error) {
+        console.error("Failed to complete device authorization", error);
         return (
           <DynamicTheme branding={branding}>
             <div className="flex flex-col space-y-4">
@@ -69,73 +82,103 @@ export default async function Page(props: { searchParams: Promise<any> }) {
               <p className="ztdl-p mb-6 block">
                 <Translated i18nKey="error.description" namespace="signedin" />
               </p>
-              <Alert>{err.message}</Alert>
             </div>
-            <div className="w-full"></div>
+            <div className="w-full">
+              <Alert>
+                <Translated i18nKey="temporaryError" namespace="signedin.portal" />
+              </Alert>
+            </div>
           </DynamicTheme>
         );
-      });
+      }
     }
   }
 
-  const sessionFactors = sessionId
+  const session = sessionId
     ? await loadSessionById(serviceConfig, sessionId, organization)
     : await loadMostRecentSession({ serviceConfig, sessionParams: { loginName, organization } });
 
-  let loginSettings;
-  if (!requestId) {
-    loginSettings = await getLoginSettings({ serviceConfig, organization });
-  }
-
-  const redirectUri = await resolveRedirectUri(
-    requestId && sessionId ? { sessionId, requestId } : { loginName: loginName ?? sessionFactors?.factors?.user?.loginName },
-    loginSettings?.defaultRedirectUri,
-  );
-
+  const redirectUri = requestId
+    ? await resolveRedirectUri(
+        sessionId ? { sessionId, requestId } : { loginName: loginName ?? session?.factors?.user?.loginName ?? "" },
+      )
+    : undefined;
   const isSamePage = redirectUri?.startsWith("/signedin") ?? false;
 
-  const fosUrl = process.env.NEXT_PUBLIC_FOS_URL;
-  const app2Url = process.env.NEXT_PUBLIC_APP2_URL;
-  const apps = [
-    ...(fosUrl
-      ? [{ name: process.env.NEXT_PUBLIC_FOS_NAME || "FOS", url: fosUrl, description: "Main FOS application" }]
-      : []),
-    ...(app2Url ? [{ name: process.env.NEXT_PUBLIC_APP2_NAME || "App2", url: app2Url, description: "Secondary app" }] : []),
-  ];
-
   const mfaParams = new URLSearchParams();
-  if (sessionId) mfaParams.set("sessionId", sessionId);
-  if (organization) mfaParams.set("organization", organization);
+  if (sessionId ?? session?.id) mfaParams.set("sessionId", sessionId ?? session?.id ?? "");
+  if (organization ?? session?.factors?.user?.organizationId) {
+    mfaParams.set("organization", organization ?? session?.factors?.user?.organizationId ?? "");
+  }
   if (requestId) mfaParams.set("requestId", requestId);
-  if (loginName) mfaParams.set("loginName", loginName);
+  if (loginName ?? session?.factors?.user?.loginName) {
+    mfaParams.set("loginName", loginName ?? session?.factors?.user?.loginName ?? "");
+  }
 
+  let portalContent: React.ReactNode = null;
+  if (requestId) {
+    portalContent = isDeviceFlow ? (
+      <Alert type={AlertType.INFO}>
+        <Translated i18nKey="deviceComplete" namespace="signedin" />
+      </Alert>
+    ) : null;
+  } else {
+    if (!session?.factors?.user) redirect(loginUrl(loginName, organization));
+
+    let validSession: boolean | undefined;
+    try {
+      validSession = await isSessionValid({ serviceConfig, session });
+    } catch (error) {
+      console.error("Failed to validate portal session", error);
+      portalContent = <PortalError retryUrl={currentSignedInUrl(searchParams)} />;
+    }
+
+    if (validSession === false) {
+      redirect(loginUrl(session.factors.user.loginName, session.factors.user.organizationId));
+    }
+
+    if (!portalContent) {
+      try {
+        const catalog = getAppCatalog(getPublicHostWithProtocol(requestHeaders));
+        try {
+          const authorizations = await listActiveUserAuthorizations({ serviceConfig, userId: session.factors.user.id });
+          const apps = matchAppsToAuthorizations(catalog, authorizations);
+          portalContent = apps.length ? <AppTiles apps={apps} /> : <NoApps />;
+        } catch (error) {
+          console.error("Failed to load portal authorizations", error);
+          portalContent = <PortalError retryUrl={currentSignedInUrl(searchParams)} />;
+        }
+      } catch (error) {
+        if (error instanceof AppCatalogConfigError) {
+          console.error(error.message);
+          portalContent = <CatalogError />;
+        } else {
+          throw error;
+        }
+      }
+    }
+  }
+
+  const t = await getTranslations("signedin.portal");
   return (
     <DynamicTheme branding={branding}>
       <div className="flex flex-col space-y-4">
         <h1>
-          <Translated i18nKey="title" namespace="signedin" data={{ user: sessionFactors?.factors?.user?.displayName }} />
+          <Translated i18nKey="title" namespace="signedin" data={{ user: session?.factors?.user?.displayName }} />
         </h1>
         <p className="ztdl-p mb-6 block">
-          <Translated i18nKey="description" namespace="signedin" />
+          <Translated i18nKey={requestId ? "description" : "portal.description"} namespace="signedin" />
         </p>
-
         <UserAvatar
-          loginName={loginName ?? sessionFactors?.factors?.user?.loginName}
-          displayName={sessionFactors?.factors?.user?.displayName ?? loginName}
-          showDropdown={!(requestId && requestId.startsWith("device_"))}
+          loginName={loginName ?? session?.factors?.user?.loginName}
+          displayName={session?.factors?.user?.displayName ?? loginName}
+          showDropdown={!isDeviceFlow}
           searchParams={searchParams}
         />
       </div>
 
       <div className="w-full">
-        <AppTiles apps={apps} />
-
-        {requestId && requestId.startsWith("device_") && (
-          <Alert type={AlertType.INFO}>
-            You can now close this window and return to the device where you started the authorization process to continue.
-          </Alert>
-        )}
-
+        {portalContent}
         <div className="mt-8 flex w-full flex-wrap items-center justify-end gap-2">
           {redirectUri && !isSamePage && (
             <Link href={redirectUri}>
@@ -144,17 +187,57 @@ export default async function Page(props: { searchParams: Promise<any> }) {
               </Button>
             </Link>
           )}
-          <EnableMfaButton href={`/authenticator/set?${mfaParams.toString()}`} />
+          <EnableMfaButton href={`/authenticator/set?${mfaParams}`}>
+            <Translated i18nKey="enableMfa" namespace="signedin.portal" />
+          </EnableMfaButton>
           <Link
-            aria-label="Logout"
+            aria-label={t("logout")}
             href="/logout"
             className="ml-2 inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-500 text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
-            title="Logout"
+            title={t("logout")}
           >
             <LogOut className="h-4 w-4" />
           </Link>
         </div>
       </div>
     </DynamicTheme>
+  );
+}
+
+function NoApps() {
+  return (
+    <Alert type={AlertType.INFO}>
+      <Translated i18nKey="noApps" namespace="signedin.portal" />
+    </Alert>
+  );
+}
+
+function CatalogError() {
+  return (
+    <Alert>
+      <span className="font-semibold">
+        <Translated i18nKey="configurationErrorTitle" namespace="signedin.portal" />
+      </span>{" "}
+      <Translated i18nKey="configurationErrorDescription" namespace="signedin.portal" />
+    </Alert>
+  );
+}
+
+function PortalError({ retryUrl }: { retryUrl: string }) {
+  return (
+    <div className="space-y-4">
+      <Alert>
+        <span className="font-semibold">
+          <Translated i18nKey="temporaryErrorTitle" namespace="signedin.portal" />
+        </span>{" "}
+        <Translated i18nKey="temporaryError" namespace="signedin.portal" />
+      </Alert>
+      <Link
+        href={retryUrl}
+        className="inline-flex h-9 items-center rounded-md border border-gray-300 px-4 text-sm hover:bg-gray-100 dark:border-white/20 dark:hover:bg-white/10"
+      >
+        <Translated i18nKey="retry" namespace="signedin.portal" />
+      </Link>
+    </div>
   );
 }

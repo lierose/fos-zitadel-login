@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { getNextUrl } from "./client";
+import { completeFlowOrGetUrl, getNextUrl } from "./client";
 
 // Mock next/headers
 vi.mock("next/headers", () => ({
@@ -50,5 +50,13 @@ describe("getNextUrl", () => {
 
     const result = await getNextUrl(command);
     expect(result).toBe("/signedin?loginName=test-user");
+  });
+});
+
+describe("completeFlowOrGetUrl", () => {
+  test("sends a direct sign-in to the portal instead of an application default", async () => {
+    await expect(
+      completeFlowOrGetUrl({ loginName: "portal-user", organization: "org-1" }, "https://app.example.com"),
+    ).resolves.toEqual({ redirect: "/signedin?loginName=portal-user&organization=org-1" });
   });
 });

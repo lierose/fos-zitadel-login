@@ -1,70 +1,50 @@
-"use client";
+import type { AppCatalogEntry } from "@/lib/app-catalog";
+import { publicAssetPath } from "@/lib/public-asset-path";
+import { ArrowUpRight } from "lucide-react";
 
-import { useState } from "react";
-import { Button, ButtonColors, ButtonVariants } from "./button";
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toLocaleUpperCase();
+}
 
-export type AppTile = {
-  name: string;
-  url: string;
-  description?: string;
-};
-
-export function AppTiles({ apps }: { apps: AppTile[] }) {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
-  const onContinue = () => {
-    if (selectedIndex != null) {
-      const app = apps[selectedIndex];
-      if (app?.url) window.location.href = app.url;
-    }
-  };
-
-  if (!apps || apps.length === 0) return null;
-
+export function AppTiles({ apps }: { apps: AppCatalogEntry[] }) {
   return (
-    <div className="flex w-full flex-col items-center">
-      <div className="mx-auto mt-3 grid w-full max-w-[420px] grid-cols-2 gap-4 sm:max-w-[420px]">
-        {apps.map((app, idx) => {
-          const isSelected = selectedIndex === idx;
-          return (
-            <button
-              key={`app-${idx}`}
-              type="button"
-              onClick={() => setSelectedIndex(idx)}
-              aria-pressed={isSelected}
-              className={
-                "group relative flex h-28 items-center justify-center rounded-md border-2 px-3 transition-all hover:shadow-md " +
-                (isSelected
-                  ? "border-red-500 bg-white text-red-600 dark:border-red-500 dark:bg-neutral-900 dark:text-red-400"
-                  : "border-gray-300 bg-white text-gray-700 hover:border-red-400 hover:text-red-600 dark:border-white/20 dark:bg-neutral-900 dark:text-gray-300 hover:dark:border-red-500 hover:dark:text-red-400")
-              }
-            >
-              <div className="flex flex-col items-start text-left">
-                <span className="text-xl font-semibold">{app.name}</span>
-                {app.description && <span className="mt-1 text-xs text-gray-500 dark:text-gray-400">{app.description}</span>}
-              </div>
-              {isSelected && (
-                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white dark:bg-red-500">
-                  ✓
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mx-auto mt-6 flex w-full max-w-[420px] justify-center">
-        <Button
-          type="button"
-          className="h-8 px-4 text-xs"
-          variant={ButtonVariants.Primary}
-          color={ButtonColors.Warn}
-          disabled={selectedIndex == null}
-          onClick={onContinue}
+    <div className="mt-3 grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+      {apps.map((app) => (
+        <a
+          key={app.id}
+          href={app.url}
+          className="group flex min-h-32 items-center gap-4 rounded-lg border border-gray-300 bg-white p-4 text-left text-gray-800 transition hover:border-red-400 hover:shadow-md focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:outline-none dark:border-white/20 dark:bg-neutral-900 dark:text-gray-100 dark:hover:border-red-500"
         >
-          Continue
-        </Button>
-      </div>
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100 text-lg font-bold text-gray-700 dark:bg-white/10 dark:text-gray-200">
+            {app.icon ? (
+              <img
+                src={app.icon.startsWith("/") ? publicAssetPath(app.icon) : app.icon}
+                alt=""
+                width={56}
+                height={56}
+                className="h-full w-full object-contain p-1"
+              />
+            ) : (
+              initials(app.name)
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2 font-semibold">
+              <span className="truncate">{app.name}</span>
+              <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 opacity-50 transition group-hover:opacity-100" />
+            </span>
+            {app.description && (
+              <span className="mt-1 block text-sm text-gray-500 dark:text-gray-400">{app.description}</span>
+            )}
+          </span>
+        </a>
+      ))}
     </div>
   );
 }

@@ -374,6 +374,18 @@
     "title": "Welcome {user}!",
     "description": "You are signed in.",
     "continue": "Continue",
+    "deviceComplete": "You can now close this window and return to the device where you started the authorization process to continue.",
+    "portal": {
+      "description": "Choose an application to continue.",
+      "noApps": "You do not currently have access to any applications.",
+      "configurationErrorTitle": "Portal configuration error.",
+      "configurationErrorDescription": "The application catalog is invalid. Contact an administrator.",
+      "temporaryErrorTitle": "The portal is temporarily unavailable.",
+      "temporaryError": "Your application access could not be loaded. Please try again.",
+      "retry": "Try again",
+      "enableMfa": "Enable MFA",
+      "logout": "Log out"
+    },
     "error": {
       "title": "Error",
       "description": "An error occurred while trying to sign in."

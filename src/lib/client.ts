@@ -43,7 +43,7 @@ function goToSignedInPage(
  * Complete authentication flow or get next URL for navigation
  * - For OIDC/SAML flows with sessionId+requestId: completes flow directly via server action
  * - For device flows: returns URL to signed-in page
- * - For other cases: returns default redirect or fallback URL
+ * - For direct flows: returns the signed-in portal URL
  */
 export async function completeFlowOrGetUrl(
   command: FinishFlowCommand & { organization?: string },
@@ -65,6 +65,14 @@ export async function completeFlowOrGetUrl(
     });
     console.log("completeFlowOrGetUrl: got OIDC/SAML flow result");
     return result;
+  }
+
+  // A flow without an application request is a direct portal sign-in. Do not
+  // apply an organization default redirect here: the portal is the explicit
+  // destination and always remains a user choice, even when only one app is
+  // available.
+  if ("loginName" in command) {
+    return { redirect: goToSignedInPage(command) };
   }
 
   console.log("completeFlowOrGetUrl: Regular flow, getting next URL");

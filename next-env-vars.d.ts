@@ -17,6 +17,11 @@ declare namespace NodeJS {
     ZITADEL_API_URL: string;
 
     /**
+     * Server-only JSON application catalog for the signed-in portal.
+     */
+    APP_CATALOG_JSON?: string;
+
+    /**
      * The service account token
      * If ZITADEL_SERVICE_USER_TOKEN is set, its value is used.
      * If ZITADEL_SERVICE_USER_TOKEN is not set but ZITADEL_SERVICE_USER_TOKEN_FILE is set, the application blocks until the file is created.

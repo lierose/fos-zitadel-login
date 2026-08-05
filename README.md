@@ -16,10 +16,21 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.local`. See `next-env-vars.d.ts` for all runtime settings. The FOS application tiles use:
+Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.local`. See `next-env-vars.d.ts` for all runtime settings. The application portal uses:
 
-- `NEXT_PUBLIC_FOS_URL` and optional `NEXT_PUBLIC_FOS_NAME`
-- `NEXT_PUBLIC_APP2_URL` and optional `NEXT_PUBLIC_APP2_NAME`
+- `APP_CATALOG_JSON`: server-only JSON catalog used by the signed-in application portal. The login client needs
+  `user.grant.read` to list role assignments. Configure environment-specific URLs and project IDs at deployment time:
+
+  ```json
+  [
+    { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "project-id" },
+    { "id": "smart-home-connect", "name": "Smart Home Connect", "url": "https://smart-home.example.se", "projectId": "project-id" },
+    { "id": "security-console", "name": "Security Console", "url": "https://security.example.se", "projectId": "project-id" },
+    { "id": "deployment-buddy", "name": "Deployment Buddy", "url": "https://deploy.example.se", "projectId": "project-id" },
+    { "id": "grafana", "name": "Grafana", "url": "https://grafana.example.se", "projectId": "project-id" },
+    { "id": "temporal", "name": "Temporal", "url": "https://temporal.example.se", "projectId": "project-id" }
+  ]
+  ```
 
 Docker and Makefile builds serve the UI from `/` by default. Set `BASE_PATH`
 when another deployment mounts the app below a prefix. This passes
