@@ -11,6 +11,8 @@ Keep this file updated when code changes. It is the source for release notes.
 - Replace the ZITADEL browser, Apple touch, Android, and Windows favicons with IFA wordmark icons derived from the
   official SVG artwork.
 - Add localized client-side application search whenever multiple authorized portal entries are visible.
+- Add an access-controlled “My profile” shortcut to the portal header for the catalog app configured with
+  `profilePath`.
 
 ## Changed
 

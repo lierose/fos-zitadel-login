@@ -396,7 +396,8 @@
       "searchLabel": "搜索应用",
       "searchPlaceholder": "搜索应用",
       "searchEmpty": "没有符合搜索条件的应用",
-      "securitySettings": "安全设置"
+      "securitySettings": "安全设置",
+      "myProfile": "我的个人资料"
     }
   },
   "verify": {

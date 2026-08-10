@@ -394,7 +394,8 @@
       "searchLabel": "Applicaties zoeken",
       "searchPlaceholder": "Applicaties zoeken",
       "searchEmpty": "Geen applicaties komen overeen met uw zoekopdracht",
-      "securitySettings": "Beveiligingsinstellingen"
+      "securitySettings": "Beveiligingsinstellingen",
+      "myProfile": "Mijn profiel"
     }
   },
   "verify": {

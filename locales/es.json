@@ -396,7 +396,8 @@
       "searchLabel": "Buscar aplicaciones",
       "searchPlaceholder": "Buscar aplicaciones",
       "searchEmpty": "Ninguna aplicación coincide con tu búsqueda",
-      "securitySettings": "Configuración de seguridad"
+      "securitySettings": "Configuración de seguridad",
+      "myProfile": "Mi perfil"
     }
   },
   "verify": {

@@ -396,7 +396,8 @@
       "searchLabel": "Uygulama ara",
       "searchPlaceholder": "Uygulama ara",
       "searchEmpty": "Aramanızla eşleşen uygulama yok",
-      "securitySettings": "Güvenlik ayarları"
+      "securitySettings": "Güvenlik ayarları",
+      "myProfile": "Profilim"
     }
   },
   "verify": {

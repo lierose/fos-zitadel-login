@@ -9,6 +9,7 @@ export type AppCatalogEntry = {
   allowedRoles?: string[];
   icon?: string;
   iconDark?: string;
+  profilePath?: string;
   order?: number;
 };
 
@@ -70,6 +71,24 @@ function validateIcon(value: string | undefined, index: number, origin?: string)
   throw new AppCatalogConfigError(`entry ${index + 1} icon must be a local path or same-origin URL`);
 }
 
+function validateAppPath(value: string | undefined, index: number): string | undefined {
+  if (!value) return undefined;
+
+  const base = new URL("https://app.invalid");
+  let url: URL;
+  try {
+    url = new URL(value, base);
+  } catch {
+    throw new AppCatalogConfigError(`entry ${index + 1} has an invalid profilePath`);
+  }
+
+  if (!value.startsWith("/") || value.startsWith("//") || url.origin !== base.origin) {
+    throw new AppCatalogConfigError(`entry ${index + 1} profilePath must be a local absolute path`);
+  }
+
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 export function parseAppCatalog(
   raw: string | undefined,
   options: { production?: boolean; origin?: string } = {},
@@ -125,6 +144,8 @@ export function parseAppCatalog(
       order = entry.order;
     }
 
+    const profilePath = validateAppPath(optionalString(entry, "profilePath", index), index);
+
     return {
       id,
       name: requiredString(entry, "name", index),
@@ -138,9 +159,15 @@ export function parseAppCatalog(
       allowedRoles,
       icon: validateIcon(optionalString(entry, "icon", index), index, options.origin),
       iconDark: validateIcon(optionalString(entry, "iconDark", index), index, options.origin),
+      profilePath,
       order,
     };
   });
+}
+
+export function profileUrlForApps(apps: AppCatalogEntry[]): string | undefined {
+  const profileApp = apps.find((app) => app.profilePath);
+  return profileApp?.profilePath ? new URL(profileApp.profilePath, profileApp.url).toString() : undefined;
 }
 
 export function getAppCatalog(origin?: string): AppCatalogEntry[] {

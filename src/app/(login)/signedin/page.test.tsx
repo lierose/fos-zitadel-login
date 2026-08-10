@@ -25,7 +25,12 @@ vi.mock("@/components/button", () => ({
   Button: ({ children }: { children: React.ReactNode }) => <button>{children}</button>,
 }));
 vi.mock("@/components/dynamic-theme", () => ({
-  DynamicTheme: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
+  DynamicTheme: ({ children, headerAction }: { children: React.ReactNode; headerAction?: React.ReactNode }) => (
+    <main>
+      {headerAction}
+      {children}
+    </main>
+  ),
 }));
 vi.mock("@/components/enable-mfa-button", () => ({
   EnableMfaButton: ({ children }: { children: React.ReactNode }) => <button>{children}</button>,
@@ -82,6 +87,13 @@ const apps = [
   { id: "fos", name: "FOS", url: "https://fos.example.se", projectId: "project-1" },
   { id: "grafana", name: "Grafana", url: "https://grafana.example.se", projectId: "project-2" },
 ];
+const securityApp = {
+  id: "security-console",
+  name: "Security Console",
+  url: "https://security.example.se",
+  projectId: "project-3",
+  profilePath: "/profile",
+};
 
 async function renderPage(searchParams: Record<string, string | undefined> = {}) {
   return render(await Page({ searchParams: Promise.resolve(searchParams) }));
@@ -107,6 +119,7 @@ describe("signed-in portal page", () => {
   it("shows one available app as a clickable choice for a valid session", async () => {
     await renderPage();
     expect(screen.getByRole("link", { name: "FOS" })).toHaveAttribute("href", "https://fos.example.se");
+    expect(screen.queryByRole("link", { name: "signedin.portal.myProfile" })).not.toBeInTheDocument();
     expect(screen.getByText("signedin.portal.securitySettings")).toBeInTheDocument();
     expect(getAppCatalog).toHaveBeenCalledOnce();
   });
@@ -135,6 +148,16 @@ describe("signed-in portal page", () => {
     await renderPage();
     expect(screen.getByRole("link", { name: "FOS" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Grafana" })).toBeInTheDocument();
+  });
+
+  it("links to the profile route of an authorized catalog app", async () => {
+    vi.mocked(matchAppsToAuthorizations).mockReturnValue([apps[0], securityApp]);
+    await renderPage();
+
+    expect(screen.getByRole("link", { name: "signedin.portal.myProfile" })).toHaveAttribute(
+      "href",
+      "https://security.example.se/profile",
+    );
   });
 
   it("shows a distinct catalog configuration error", async () => {

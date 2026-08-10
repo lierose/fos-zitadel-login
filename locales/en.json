@@ -402,7 +402,8 @@
       "searchLabel": "Search applications",
       "searchPlaceholder": "Search applications",
       "searchEmpty": "No applications match your search",
-      "securitySettings": "Security settings"
+      "securitySettings": "Security settings",
+      "myProfile": "My profile"
     },
     "error": {
       "title": "Error",

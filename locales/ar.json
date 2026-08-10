@@ -395,7 +395,8 @@
       "searchLabel": "البحث في التطبيقات",
       "searchPlaceholder": "البحث في التطبيقات",
       "searchEmpty": "لا توجد تطبيقات تطابق بحثك",
-      "securitySettings": "إعدادات الأمان"
+      "securitySettings": "إعدادات الأمان",
+      "myProfile": "ملفي الشخصي"
     }
   },
   "verify": {

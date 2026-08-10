@@ -389,7 +389,8 @@
       "searchLabel": "アプリケーションを検索",
       "searchPlaceholder": "アプリケーションを検索",
       "searchEmpty": "検索に一致するアプリケーションはありません",
-      "securitySettings": "セキュリティ設定"
+      "securitySettings": "セキュリティ設定",
+      "myProfile": "マイプロフィール"
     }
   },
   "verify": {

@@ -29,7 +29,7 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
   [
     { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "fos-project-id" },
     { "id": "smart-home-connect", "name": "Smart Home Connect", "url": "https://smart-home.example.se", "projectId": "project-id" },
-    { "id": "security-console", "name": "Security Console", "url": "https://security.example.se", "projectId": "fos-project-id" },
+    { "id": "security-console", "name": "Security Console", "url": "https://security.example.se", "projectId": "fos-project-id", "profilePath": "/profile" },
     { "id": "deployment-buddy", "name": "Deployment Buddy", "url": "https://deploy.example.se", "projectId": "project-id" },
     { "id": "grafana", "name": "Grafana", "url": "https://grafana.example.se", "projectId": "project-id", "icon": "/brands/grafana_onLight.svg", "iconDark": "/brands/grafana_onDark.svg" },
     { "id": "temporal", "name": "Temporal", "url": "https://temporal.example.se", "projectId": "project-id", "icon": "/brands/temporal_onLight.svg", "iconDark": "/brands/temporal_onDark.svg" },
@@ -41,6 +41,11 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
   one active FOS project authorization makes both FOS and Security Console
   eligible for display; set the same `allowedRoles` on both entries if a role
   allowlist is also required.
+
+  Set `profilePath` on a catalog entry to expose a localized profile shortcut beside the signed-in account in the
+  portal header. The shortcut is shown only when that entry survives the normal project and role filtering, and its
+  path is resolved against the configured environment-specific app URL. If several authorized entries provide a
+  profile path, the first entry in the portal's normal `order` and name sorting is used.
 
 The login client also needs `org.read` so the account selector can distinguish the same user in multiple
 organizations. Organization lookup is presentation-only: failures fall back to the organization ID and do not block

@@ -11,6 +11,7 @@ const validEntry = {
   allowedRoles: ["operator", "developer"],
   icon: "/app-icons/fos.svg",
   iconDark: "/app-icons/fos-dark.svg",
+  profilePath: "/profile",
   order: 10,
 };
 
@@ -76,5 +77,37 @@ describe("parseAppCatalog", () => {
         origin,
       }),
     ).toThrow("same-origin");
+  });
+
+  it("accepts one local profile path and resolves it against the authorized app URL", async () => {
+    const { profileUrlForApps } = await import("./app-catalog");
+    const [entry] = parseAppCatalog(JSON.stringify([validEntry]));
+
+    expect(profileUrlForApps([entry])).toBe("https://fos.example.se/profile");
+  });
+
+  it.each(["profile", "//other.example/profile", "https://other.example/profile"])(
+    "rejects unsafe profile path %s",
+    (profilePath) => {
+      expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, profilePath }]))).toThrow("profilePath");
+    },
+  );
+
+  it("uses the first authorized profile destination when several environments are available", async () => {
+    const { profileUrlForApps } = await import("./app-catalog");
+    const entries = parseAppCatalog(
+      JSON.stringify([
+        validEntry,
+        {
+          ...validEntry,
+          id: "security-stage",
+          name: "Security Stage",
+          url: "https://stage.fos.example.se",
+          profilePath: "/profile",
+        },
+      ]),
+    );
+
+    expect(profileUrlForApps(entries)).toBe("https://fos.example.se/profile");
   });
 });

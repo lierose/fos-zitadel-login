@@ -396,7 +396,8 @@
       "searchLabel": "Поиск приложений",
       "searchPlaceholder": "Поиск приложений",
       "searchEmpty": "Нет приложений, соответствующих поиску",
-      "securitySettings": "Настройки безопасности"
+      "securitySettings": "Настройки безопасности",
+      "myProfile": "Мой профиль"
     }
   },
   "verify": {

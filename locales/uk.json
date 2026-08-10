@@ -396,7 +396,8 @@
       "searchLabel": "Пошук застосунків",
       "searchPlaceholder": "Пошук застосунків",
       "searchEmpty": "Немає застосунків, що відповідають пошуку",
-      "securitySettings": "Налаштування безпеки"
+      "securitySettings": "Налаштування безпеки",
+      "myProfile": "Мій профіль"
     }
   },
   "verify": {
