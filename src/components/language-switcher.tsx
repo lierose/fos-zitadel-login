@@ -10,9 +10,9 @@ import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-// Helper function to get language switcher roundness from theme
+// Match the pill-shaped theme controls beside the language selector.
 function getLanguageSwitcherRoundness(): string {
-  return getComponentRoundness("button");
+  return getComponentRoundness("themeSwitch");
 }
 
 // Helper function to get card appearance styles for the language switcher

@@ -20,7 +20,7 @@ describe("LanguageSwitcher", () => {
     const button = getByRole("button", { name: "English" });
 
     expect(button.parentElement).toHaveClass("min-w-0", "max-w-[calc(100vw-11.25rem)]");
-    expect(button).toHaveClass("box-border", "max-w-full", "overflow-hidden");
+    expect(button).toHaveClass("box-border", "max-w-full", "overflow-hidden", "rounded-full");
     expect(button.querySelector("span")).toHaveClass("truncate");
   });
 });
