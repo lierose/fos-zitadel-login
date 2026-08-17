@@ -60,7 +60,7 @@ export function matchAppsToAuthorizations(catalog: AppCatalogEntry[], authorizat
   return catalog
     .filter((app) => {
       const roles = rolesByProject.get(app.projectId);
-      if (!roles?.size) return false;
+      if (!roles) return false;
       return app.allowedRoles ? app.allowedRoles.some((role) => roles.has(role)) : true;
     })
     .sort(

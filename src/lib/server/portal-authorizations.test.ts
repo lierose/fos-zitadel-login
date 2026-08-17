@@ -46,7 +46,7 @@ describe("matchAppsToAuthorizations", () => {
   it("requires an active project authorization even when no role allowlist is configured", () => {
     const nomad = app({ id: "nomad", projectId: "project-nomad" });
     expect(matchAppsToAuthorizations([nomad], [])).toEqual([]);
-    expect(matchAppsToAuthorizations([nomad], [authorization({ projectId: "project-nomad" })])).toHaveLength(1);
+    expect(matchAppsToAuthorizations([nomad], [authorization({ projectId: "project-nomad", roles: [] })])).toHaveLength(1);
   });
 
   it("can expose multiple apps through one project authorization", () => {

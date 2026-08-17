@@ -27,6 +27,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Fixed
 
+- Show catalog applications and their profile shortcuts for active project authorizations without roles when the
+  catalog entry does not configure an `allowedRoles` filter.
 - Bundle IFA theme logos through Next.js static media so reverse proxies only need the existing `/_next/` asset route,
   and prevent account avatars from expanding across the session row.
 - Preserve the user's persisted light, dark, or system selection between login pages when branding does not explicitly
