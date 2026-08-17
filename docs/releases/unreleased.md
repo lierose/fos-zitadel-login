@@ -16,6 +16,7 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Changed
 
+- Simplify the shared login header to the IFA symbol alone and increase its size by ten percent.
 - Require an active authorization for the exact configured ZITADEL project for every portal entry, including targets
   that do not use ZITADEL OIDC or SAML themselves.
 - Redesign authentication, account selection, and the application portal as one responsive IFA interface with

@@ -34,7 +34,7 @@ export function DynamicTheme({
               variant === "portal" ? "flex-col justify-between gap-4 sm:flex-row sm:gap-6" : "justify-center"
             }`}
           >
-            <IFALogo className={variant === "portal" ? "h-12" : "h-14"} />
+            <IFALogo className={variant === "portal" ? "h-[3.3rem]" : "h-[3.85rem]"} />
             {variant === "portal" && headerAction && <div className="w-full sm:w-auto">{headerAction}</div>}
           </div>
           <div className={variant === "portal" ? "space-y-8" : "space-y-7"}>
