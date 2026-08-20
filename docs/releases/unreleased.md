@@ -27,6 +27,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Fixed
 
+- Proxy the exact `/idps/callback` path to ZITADEL so external identity-provider callbacks do not fall through to a
+  Next.js 404.
 - Show catalog applications and their profile shortcuts for active project authorizations without roles when the
   catalog entry does not configure an `allowedRoles` filter.
 - Bundle IFA theme logos through Next.js static media so reverse proxies only need the existing `/_next/` asset route,

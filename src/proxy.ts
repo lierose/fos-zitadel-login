@@ -61,7 +61,9 @@ export async function proxy(request: NextRequest) {
 
   // Only proxy paths need to be rewritten to the ZITADEL backend
   const proxyPaths = ["/.well-known/", "/oauth/", "/oidc/", "/idps/callback/", "/saml/", "/assets/"];
-  const isMatched = proxyPaths.some((prefix) => request.nextUrl.pathname.startsWith(prefix));
+  const isMatched =
+    request.nextUrl.pathname === "/idps/callback" ||
+    proxyPaths.some((prefix) => request.nextUrl.pathname.startsWith(prefix));
 
   if (!isMatched) {
     return NextResponse.next({
