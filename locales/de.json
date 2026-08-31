@@ -216,6 +216,7 @@
       "userCreationFailed": "Erstellen des Benutzerkontos fehlgeschlagen",
       "orgResolutionFailed": "Organisation für Registrierung konnte nicht ermittelt werden",
       "sessionCreationFailed": "Sitzung konnte nicht erstellt oder Weiterleitung konnte nicht ermittelt werden",
+      "projectAccessRequired": "Sie sind angemeldet, aber Ihr Konto hat noch keinen Zugriff. Wenden Sie sich an den Administrator Ihrer Organisation.",
       "unknownError": "Ein unbekannter Fehler ist aufgetreten"
     }
   },

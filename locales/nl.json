@@ -214,6 +214,7 @@
       "userCreationFailed": "Aanmaken van gebruikersaccount mislukt",
       "orgResolutionFailed": "Kon organisatie voor registratie niet bepalen",
       "sessionCreationFailed": "Kon sessie niet aanmaken of omleiding bepalen",
+      "projectAccessRequired": "U bent aangemeld, maar uw account heeft nog nergens toegang toe. Neem contact op met de beheerder van uw organisatie voor hulp.",
       "unknownError": "Er is een onbekende fout opgetreden"
     }
   },

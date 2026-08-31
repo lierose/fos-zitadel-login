@@ -216,6 +216,7 @@
       "userCreationFailed": "Failed to create user account",
       "orgResolutionFailed": "Could not determine organization for registration",
       "sessionCreationFailed": "Could not create session or determine redirect",
+      "projectAccessRequired": "You are signed in, but your account does not have access to anything yet. Contact your organization administrator for help.",
       "unknownError": "An unknown error occurred"
     }
   },

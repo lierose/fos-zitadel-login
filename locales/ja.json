@@ -209,6 +209,7 @@
       "userCreationFailed": "ユーザーアカウントの作成に失敗しました",
       "orgResolutionFailed": "登録する組織を特定できませんでした",
       "sessionCreationFailed": "セッションの作成またはリダイレクトの決定に失敗しました",
+      "projectAccessRequired": "ログインしましたが、アカウントにはまだアクセス権がありません。組織の管理者にお問い合わせください。",
       "unknownError": "不明なエラーが発生しました"
     }
   },

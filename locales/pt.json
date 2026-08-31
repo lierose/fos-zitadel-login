@@ -216,6 +216,7 @@
       "userCreationFailed": "Falha ao criar conta de usuário",
       "orgResolutionFailed": "Não foi possível determinar a organização para o cadastro",
       "sessionCreationFailed": "Não foi possível criar sessão ou determinar redirecionamento",
+      "projectAccessRequired": "Você iniciou sessão, mas a sua conta ainda não tem acesso. Contacte o administrador da sua organização para obter ajuda.",
       "unknownError": "Ocorreu um erro desconhecido"
     }
   },

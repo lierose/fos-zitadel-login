@@ -216,6 +216,7 @@
       "userCreationFailed": "Kullanıcı hesabı oluşturulamadı",
       "orgResolutionFailed": "Kayıt için organizasyon belirlenemedi",
       "sessionCreationFailed": "Oturum oluşturulamadı veya yönlendirme belirlenemedi",
+      "projectAccessRequired": "Oturum açtınız ancak hesabınızın henüz erişimi yok. Yardım için kuruluş yöneticinizle iletişime geçin.",
       "unknownError": "Bilinmeyen bir hata oluştu"
     }
   },

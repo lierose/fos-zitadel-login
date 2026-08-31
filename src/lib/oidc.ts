@@ -1,3 +1,4 @@
+import { PROJECT_ACCESS_REQUIRED_ERROR } from "@/lib/auth-errors";
 import { isSafeRedirectUri } from "@/lib/client-utils";
 import { Cookie } from "@/lib/cookies";
 import { isClassifiedError } from "@/lib/grpc/interceptors/error-classification";
@@ -76,7 +77,13 @@ export async function loginWithOIDCAndSession({
       } catch (error: unknown) {
         // handle already handled gracefully as these could come up if old emails with requestId are used (reset password, register emails etc.)
         console.error(error);
-        if (isClassifiedError(error) && error.code === Code.FailedPrecondition) {
+        if (
+          isClassifiedError(error) &&
+          error.code === Code.PermissionDenied &&
+          error.message.includes("Errors.User.GrantRequired")
+        ) {
+          return { error: PROJECT_ACCESS_REQUIRED_ERROR };
+        } else if (isClassifiedError(error) && error.code === Code.FailedPrecondition) {
           const loginSettings = await getLoginSettings({
             serviceConfig,
             organization: selectedSession.factors?.user?.organizationId,

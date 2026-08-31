@@ -198,6 +198,9 @@
     "completeRegister": {
       "title": "Complétez vos informations",
       "description": "Vous devez compléter votre inscription en fournissant votre adresse e-mail et votre nom."
+    },
+    "errors": {
+      "projectAccessRequired": "Vous êtes connecté, mais votre compte ne dispose encore d'aucun accès. Contactez l'administrateur de votre organisation pour obtenir de l'aide."
     }
   },
   "ldap": {

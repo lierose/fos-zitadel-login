@@ -1,5 +1,6 @@
 "use client";
 
+import { PROJECT_ACCESS_REQUIRED_ERROR } from "@/lib/auth-errors";
 import { processIDPCallback } from "@/lib/server/idp-intent";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -65,7 +66,7 @@ export function IdpProcessHandler({
       .then((result) => {
         if (result.error) {
           console.error("[IDP Process Handler] Error:", result.error);
-          setError(result.error);
+          setError(result.error === PROJECT_ACCESS_REQUIRED_ERROR ? t("errors.projectAccessRequired") : result.error);
           setLoading(false);
           return;
         }

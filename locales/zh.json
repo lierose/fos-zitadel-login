@@ -216,6 +216,7 @@
       "userCreationFailed": "无法创建用户账户",
       "orgResolutionFailed": "无法确定注册的组织",
       "sessionCreationFailed": "无法创建会话或确定重定向",
+      "projectAccessRequired": "您已登录，但您的账户尚无任何访问权限。请联系您的组织管理员寻求帮助。",
       "unknownError": "发生未知错误"
     }
   },

@@ -216,6 +216,7 @@
       "userCreationFailed": "Creazione dell'account utente non riuscita",
       "orgResolutionFailed": "Impossibile determinare l'organizzazione per la registrazione",
       "sessionCreationFailed": "Impossibile creare la sessione o determinare il reindirizzamento",
+      "projectAccessRequired": "Hai effettuato l'accesso, ma il tuo account non dispone ancora di alcun accesso. Contatta l'amministratore della tua organizzazione per ricevere assistenza.",
       "unknownError": "Si è verificato un errore sconosciuto"
     }
   },

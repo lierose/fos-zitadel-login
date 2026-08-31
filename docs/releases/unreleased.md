@@ -27,6 +27,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Fixed
 
+- Show a localized, user-friendly message when authentication succeeds but the account lacks a required project role,
+  instead of exposing a generic or internal ZITADEL error.
 - Proxy the exact `/idps/callback` path to ZITADEL so external identity-provider callbacks do not fall through to a
   Next.js 404.
 - Show catalog applications and their profile shortcuts for active project authorizations without roles when the

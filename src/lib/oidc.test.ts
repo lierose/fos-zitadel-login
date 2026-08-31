@@ -13,7 +13,7 @@ vi.mock("@/lib/grpc/interceptors/error-classification", () => ({
 }));
 
 vi.mock("@zitadel/client", () => ({
-  Code: { FailedPrecondition: 9 },
+  Code: { PermissionDenied: 7, FailedPrecondition: 9 },
   ConnectError: class MockConnectError extends Error {
     code: number;
     constructor(msg: string, code: number) {
@@ -187,6 +187,24 @@ describe("loginWithOIDCAndSession", () => {
     });
 
     expect(result).toEqual({ error: "Unknown error occurred" });
+  });
+
+  it("should return a safe error code when the user lacks a required project grant", async () => {
+    vi.mocked(sessionModule.isSessionValid).mockResolvedValue(true);
+    vi.mocked(zitadelModule.createCallback).mockRejectedValue({
+      code: 7,
+      message: "permission_denied: Errors.User.GrantRequired",
+    });
+
+    const result = await loginWithOIDCAndSession({
+      serviceUrl: mockServiceUrl,
+      authRequest: mockAuthRequest,
+      sessionId: mockSessionId,
+      sessions: mockSessions,
+      sessionCookies: mockCookies,
+    });
+
+    expect(result).toEqual({ error: "project_access_required" });
   });
 
   it("should reject javascript: defaultRedirectUri in FailedPrecondition path (XSS prevention)", async () => {
