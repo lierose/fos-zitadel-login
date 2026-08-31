@@ -46,6 +46,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Ops
 
+- Add `make release` and `make release-local` flows for tagged multi-architecture container releases through CI or a
+  local Docker builder.
 - Grant the login client `user.grant.read` and configure FOS, Smart Home Connect, Security Console, Deployment Buddy,
   Grafana, and Temporal through the server-only `APP_CATALOG_JSON` deployment variable.
 - Grant the login client `org.read` to show organization names when a user has remembered sessions in multiple

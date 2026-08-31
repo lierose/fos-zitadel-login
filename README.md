@@ -95,6 +95,30 @@ make push TAG=v4.16.2
 
 `make push` requires an authenticated Docker client. It builds a multi-architecture manifest for `linux/amd64` and `linux/arm64`, then pushes both the selected tag and the Git SHA tag. Override `PLATFORMS` to change that set.
 
+## Release
+
+Create a release from a clean worktree with:
+
+```sh
+make release
+```
+
+The command proposes the next patch version based on the latest stable `vX.Y.Z`
+tag and asks for confirmation. Pass `VERSION=v4.16.3` to select a version
+explicitly. A new tag is pushed to `origin`, where the release workflow builds
+and publishes multi-architecture images tagged with both the version and
+`latest`. If the remote tag already exists, the command uses `gh` to dispatch
+the workflow again. The repository must provide `REGISTRY_USERNAME` and
+`REGISTRY_PASSWORD` Actions secrets for `registry.liero.se`.
+
+To build the tagged commit and push the same images from the local machine, use:
+
+```sh
+make release-local VERSION=v4.16.3
+```
+
+Set `RELEASE_PUSH_LATEST=0` to avoid updating `latest` in the local flow.
+
 ## ZITADEL Login V2 URL
 
 Images serve `/healthy`, `/ready`, and the login routes at the URL root unless
