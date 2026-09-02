@@ -86,7 +86,7 @@ make smoke
 
 The container exposes port 3000 and provides `/healthy` and `/ready` probes.
 
-The default image reference is `registry.liero.se/ifa-zitadel-login-v2:latest` (a slash is required between registry and repository). Local builds also receive an architecture-specific `git-<sha>-<arch>` tag. Override the defaults when needed:
+The default image reference is `registry.ifasystems.io/ifa-zitadel-login-v2:latest` (a slash is required between registry and repository). Local builds also receive an architecture-specific `git-<sha>-<arch>` tag. Override the defaults when needed:
 
 ```sh
 make image TAG=v4.16.2 PLATFORM=linux/amd64
@@ -112,7 +112,7 @@ explicitly. A new tag is pushed to `origin`, where the release workflow builds
 and publishes multi-architecture images tagged with both the version and
 `latest`. If the remote tag already exists, the command uses `gh` to dispatch
 the workflow again. The repository must provide `REGISTRY_USERNAME` and
-`REGISTRY_PASSWORD` Actions secrets for `registry.liero.se`.
+`REGISTRY_PASSWORD` Actions secrets for `registry.ifasystems.io`.
 
 To build the tagged commit and push the same images from the local machine, use:
 

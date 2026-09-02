@@ -12,8 +12,8 @@ on:
         type: string
 
 env:
-  REGISTRY: registry.liero.se
-  IMAGE: registry.liero.se/ifa-zitadel-login-v2
+  REGISTRY: registry.ifasystems.io
+  IMAGE: registry.ifasystems.io/ifa-zitadel-login-v2
   PLATFORMS: linux/amd64,linux/arm64
 
 jobs:

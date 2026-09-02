@@ -49,6 +49,7 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Ops
 
+- Publish release images to `registry.ifasystems.io` by default.
 - Add `make release` and `make release-local` flows for tagged multi-architecture container releases through CI or a
   local Docker builder.
 - Grant the login client `user.grant.read` and configure FOS, Smart Home Connect, Security Console, Deployment Buddy,

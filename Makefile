@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-IMAGE ?= registry.liero.se/ifa-zitadel-login-v2
+IMAGE ?= registry.ifasystems.io/ifa-zitadel-login-v2
 TAG ?= latest
 PLATFORM ?= linux/amd64
 PLATFORMS ?= linux/amd64,linux/arm64
