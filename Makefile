@@ -18,12 +18,14 @@ SHA_REF := $(IMAGE):git-$(GIT_SHA)
 LOCAL_SHA_REF := $(SHA_REF)-$(ARCH)
 SMOKE_CONTAINER := ifa-zitadel-login-v2-smoke
 
-.PHONY: help install check app-build build image image-amd64 image-arm64 push smoke smoke-arm64 clean-smoke release release-local
+.PHONY: help install install-hooks check app-build verify-commit pre-commit build image image-amd64 image-arm64 push smoke smoke-arm64 clean-smoke release release-local
 
 help:
 	@echo "make install       Install locked dependencies"
+	@echo "make install-hooks Enable the repository's local Git hooks"
 	@echo "make check         Run lint, format, types and unit tests"
 	@echo "make app-build     Build the standalone Next.js application"
+	@echo "make verify-commit Build the staged snapshot with the production Dockerfile"
 	@echo "make image         Build $(IMAGE_REF) for $(PLATFORM)"
 	@echo "make image-amd64   Build a local $(TAG)-amd64 image"
 	@echo "make image-arm64   Build a local $(TAG)-arm64 image"
@@ -37,6 +39,10 @@ help:
 
 install:
 	$(PNPM) install --frozen-lockfile
+	$(MAKE) install-hooks
+
+install-hooks:
+	git config core.hooksPath .githooks
 
 check:
 	$(PNPM) lint-check-next
@@ -46,6 +52,13 @@ check:
 
 app-build:
 	$(PNPM) build
+
+verify-commit:
+	./scripts/verify-commit.sh
+
+pre-commit:
+	$(PNPM) lint-staged
+	$(MAKE) verify-commit
 
 build: image
 

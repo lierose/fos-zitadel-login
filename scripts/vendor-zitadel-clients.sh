@@ -67,4 +67,5 @@ fs.writeFileSync(protoPath, `${JSON.stringify(proto, null, 2)}\n`);
 NODE
 
 git add vendor/zitadel-client vendor/zitadel-proto
+git add -f vendor/zitadel-client/dist
 echo "Vendored ZITADEL TypeScript clients for $version"

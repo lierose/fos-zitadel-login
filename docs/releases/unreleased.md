@@ -30,6 +30,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Fixed
 
+- Include the generated ZITADEL client distribution in clean checkouts so production container builds can resolve
+  the client's root, Node, and V2 exports.
 - Show a localized, user-friendly message when authentication succeeds but the account lacks a required project role,
   instead of exposing a generic or internal ZITADEL error.
 - Proxy the exact `/idps/callback` path to ZITADEL so external identity-provider callbacks do not fall through to a
@@ -49,6 +51,7 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Ops
 
+- Add a local pre-commit build that verifies the staged snapshot with the production Dockerfile.
 - Publish release images to `registry.ifasystems.io` by default.
 - Add `make release` and `make release-local` flows for tagged multi-architecture container releases through CI or a
   local Docker builder.

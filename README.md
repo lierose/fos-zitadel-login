@@ -86,6 +86,10 @@ make smoke
 
 The container exposes port 3000 and provides `/healthy` and `/ready` probes.
 
+Run `make install-hooks` once after cloning. The pre-commit hook formats staged
+files and builds a clean snapshot of the Git index with the production
+Dockerfile. Run the same build explicitly at any time with `make verify-commit`.
+
 The default image reference is `registry.ifasystems.io/ifa-zitadel-login-v2:latest` (a slash is required between registry and repository). Local builds also receive an architecture-specific `git-<sha>-<arch>` tag. Override the defaults when needed:
 
 ```sh

@@ -9,6 +9,8 @@ node_modules
 *.log
 .next
 dist
+!vendor/zitadel-client/dist/
+!vendor/zitadel-client/dist/**
 dist-ssr
 *.local
 .vscode
