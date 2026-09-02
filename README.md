@@ -27,7 +27,7 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
 
   ```json
   [
-    { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "fos-project-id", "icon": "/brands/fos_onLight.svg", "iconDark": "/brands/fos_onDark.svg" },
+    { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "fos-project-id", "icon": "/brands/fos_onLight.svg", "iconDark": "/brands/fos_onDark.svg", "env": "stage" },
     { "id": "security-console", "name": "Organization settings", "url": "https://security.example.se", "projectId": "fos-project-id", "profilePath": "/profile", "icon": "/brands/security_onLight.svg", "iconDark": "/brands/security_onDark.svg" },
     { "id": "deployment-buddy", "name": "Deployment Buddy", "url": "https://deploy.example.se", "projectId": "project-id" },
     { "id": "grafana", "name": "Grafana", "url": "https://grafana.example.se", "projectId": "project-id", "icon": "/brands/grafana_onLight.svg", "iconDark": "/brands/grafana_onDark.svg" },
@@ -35,6 +35,9 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
     { "id": "nomad", "name": "Nomad", "url": "https://nomad.example.se", "projectId": "project-id", "allowedRoles": ["nomad-user"], "icon": "/brands/nomad_onLight.svg", "iconDark": "/brands/nomad_onDark.svg" }
   ]
   ```
+
+  Set an entry's optional `env` field to `stage`, `demo`, or `test` to show the corresponding uppercase environment
+  chip in the bottom-right corner of that application's tile. Omit `env` for production applications.
 
   Theme-specific Smart Home Connect artwork is already available at
   `public/brands/smart-home-connect_onLight.svg` and `public/brands/smart-home-connect_onDark.svg` for when that app is

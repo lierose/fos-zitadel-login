@@ -54,6 +54,16 @@ describe("parseAppCatalog", () => {
     expect(parseAppCatalog(JSON.stringify([{ ...validEntry, allowedRoles: [] }]))[0].allowedRoles).toEqual([]);
   });
 
+  it.each(["stage", "DEMO", "Test"])("normalizes the %s app environment", (env) => {
+    expect(parseAppCatalog(JSON.stringify([{ ...validEntry, env }]))[0].env).toBe(env.toUpperCase());
+  });
+
+  it("rejects unsupported app environments", () => {
+    expect(() => parseAppCatalog(JSON.stringify([{ ...validEntry, env: "production" }]))).toThrow(
+      "env must be STAGE, DEMO, or TEST",
+    );
+  });
+
   it("rejects invalid JSON", () => {
     expect(() => parseAppCatalog("not-json")).toThrow("not valid JSON");
   });

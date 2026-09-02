@@ -10,6 +10,7 @@ export type AppCatalogEntry = {
   icon?: string;
   iconDark?: string;
   profilePath?: string;
+  env?: "STAGE" | "DEMO" | "TEST";
   order?: number;
 };
 
@@ -89,6 +90,17 @@ function validateAppPath(value: string | undefined, index: number): string | und
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
+function validateEnvironment(value: string | undefined, index: number): AppCatalogEntry["env"] {
+  if (!value) return undefined;
+
+  const environment = value.toUpperCase();
+  if (environment !== "STAGE" && environment !== "DEMO" && environment !== "TEST") {
+    throw new AppCatalogConfigError(`entry ${index + 1} env must be STAGE, DEMO, or TEST`);
+  }
+
+  return environment;
+}
+
 export function parseAppCatalog(
   raw: string | undefined,
   options: { production?: boolean; origin?: string } = {},
@@ -160,6 +172,7 @@ export function parseAppCatalog(
       icon: validateIcon(optionalString(entry, "icon", index), index, options.origin),
       iconDark: validateIcon(optionalString(entry, "iconDark", index), index, options.origin),
       profilePath,
+      env: validateEnvironment(optionalString(entry, "env", index), index),
       order,
     };
   });

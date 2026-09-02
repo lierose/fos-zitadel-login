@@ -57,7 +57,7 @@ export function AppTiles({ apps }: { apps: AppCatalogEntry[] }) {
             <a
               key={app.id}
               href={app.url}
-              className="group flex min-h-28 items-center gap-4 rounded-lg border border-[var(--auth-panel-border)] bg-white/30 p-4 text-left text-gray-900 transition hover:border-[var(--auth-focus)] hover:shadow-md focus-visible:border-[var(--auth-focus)] focus-visible:ring-2 focus-visible:ring-[var(--auth-focus)] focus-visible:outline-none dark:bg-black/10 dark:text-gray-100"
+              className="group relative flex min-h-28 items-center gap-4 rounded-lg border border-[var(--auth-panel-border)] bg-white/30 p-4 text-left text-gray-900 transition hover:border-[var(--auth-focus)] hover:shadow-md focus-visible:border-[var(--auth-focus)] focus-visible:ring-2 focus-visible:ring-[var(--auth-focus)] focus-visible:outline-none dark:bg-black/10 dark:text-gray-100"
             >
               <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg text-lg font-bold text-gray-700 dark:text-gray-200">
                 {app.icon ? (
@@ -83,7 +83,7 @@ export function AppTiles({ apps }: { apps: AppCatalogEntry[] }) {
                   initials(app.name)
                 )}
               </span>
-              <span className="min-w-0 flex-1">
+              <span className={`min-w-0 flex-1 ${app.env ? "pb-4" : ""}`}>
                 <span className="flex items-start justify-between gap-2 font-semibold">
                   <span className="truncate">{app.name}</span>
                   <ArrowUpRight aria-hidden="true" className="h-4 w-4 shrink-0 opacity-70" />
@@ -92,6 +92,14 @@ export function AppTiles({ apps }: { apps: AppCatalogEntry[] }) {
                   <span className="mt-1 block truncate text-sm text-[var(--auth-muted)]">{app.description}</span>
                 )}
               </span>
+              {app.env && (
+                <span
+                  className="absolute right-3 bottom-2.5 rounded-full border border-amber-300/80 bg-amber-100/90 px-2 py-0.5 text-[10px] font-bold tracking-wide text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/85 dark:text-amber-100"
+                  data-app-environment={app.env}
+                >
+                  {app.env}
+                </span>
+              )}
             </a>
           ))}
         </div>

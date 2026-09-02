@@ -4,6 +4,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Added
 
+- Add optional per-application `STAGE`, `DEMO`, and `TEST` chips configured through each `APP_CATALOG_JSON` entry's
+  `env` field.
 - Add a server-rendered application portal that reads its catalog from `APP_CATALOG_JSON` and shows applications based
   on the signed-in user's active project role assignments in ZITADEL.
 - Add theme-specific local brand logos for applications such as Nomad.
