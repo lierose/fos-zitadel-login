@@ -7,6 +7,7 @@ Keep this file updated when code changes. It is the source for release notes.
 - Add a server-rendered application portal that reads its catalog from `APP_CATALOG_JSON` and shows applications based
   on the signed-in user's active project role assignments in ZITADEL.
 - Add theme-specific local brand logos for applications such as Nomad.
+- Add Security and Smart Home Connect brand artwork for light and dark themes.
 - Add the official light and dark IFA logo assets and a reusable inline-SVG network background.
 - Replace the ZITADEL browser, Apple touch, Android, and Windows favicons with IFA wordmark icons derived from the
   official SVG artwork.
@@ -16,6 +17,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Changed
 
+- Refresh the FOS application logo and use the Security mark for the portal's profile shortcut and Organization
+  Settings catalog entry.
 - Simplify the shared login header to the IFA symbol alone, increase its size by ten percent, and align the language
   selector's rounded shape with the surrounding footer controls.
 - Require an active authorization for the exact configured ZITADEL project for every portal entry, including targets

@@ -27,9 +27,8 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
 
   ```json
   [
-    { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "fos-project-id" },
-    { "id": "smart-home-connect", "name": "Smart Home Connect", "url": "https://smart-home.example.se", "projectId": "project-id" },
-    { "id": "security-console", "name": "Security Console", "url": "https://security.example.se", "projectId": "fos-project-id", "profilePath": "/profile" },
+    { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "fos-project-id", "icon": "/brands/fos_onLight.svg", "iconDark": "/brands/fos_onDark.svg" },
+    { "id": "security-console", "name": "Organization settings", "url": "https://security.example.se", "projectId": "fos-project-id", "profilePath": "/profile", "icon": "/brands/security_onLight.svg", "iconDark": "/brands/security_onDark.svg" },
     { "id": "deployment-buddy", "name": "Deployment Buddy", "url": "https://deploy.example.se", "projectId": "project-id" },
     { "id": "grafana", "name": "Grafana", "url": "https://grafana.example.se", "projectId": "project-id", "icon": "/brands/grafana_onLight.svg", "iconDark": "/brands/grafana_onDark.svg" },
     { "id": "temporal", "name": "Temporal", "url": "https://temporal.example.se", "projectId": "project-id", "icon": "/brands/temporal_onLight.svg", "iconDark": "/brands/temporal_onDark.svg" },
@@ -37,8 +36,12 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
   ]
   ```
 
+  Theme-specific Smart Home Connect artwork is already available at
+  `public/brands/smart-home-connect_onLight.svg` and `public/brands/smart-home-connect_onDark.svg` for when that app is
+  added to the catalog.
+
   Multiple entries may intentionally use the same project ID. In the example,
-  one active FOS project authorization makes both FOS and Security Console
+  one active FOS project authorization makes both FOS and Organization Settings
   eligible for display; set the same `allowedRoles` on both entries if a role
   allowlist is also required.
 
