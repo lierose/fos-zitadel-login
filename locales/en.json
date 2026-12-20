@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "Language",
+    "languageChangeFailed": "Could not change language. Try again.",
     "back": "Back",
     "title": "Login with Zitadel"
   },

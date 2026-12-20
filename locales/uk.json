@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "Мова",
+    "languageChangeFailed": "Не вдалося змінити мову. Спробуйте ще раз.",
     "back": "Назад",
     "title": "Вхід через Zitadel"
   },

@@ -105,6 +105,47 @@ html.dark {
   backdrop-filter: blur(16px);
 }
 
+// Keep the native keyboard and touch picker where custom select styling is unavailable.
+@supports (appearance: base-select) {
+  .language-select,
+  .language-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .language-select::picker-icon,
+  .language-select option::checkmark {
+    display: none;
+  }
+
+  .language-select::picker(select) {
+    @apply max-w-[calc(100vw-2rem)] rounded-md border border-black/5 p-1 text-black;
+    background-color: var(--theme-light-background-500, #fff);
+    min-inline-size: anchor-size(width);
+    margin-block: 0.25rem;
+  }
+
+  .dark .language-select::picker(select) {
+    @apply border-white/5 text-white;
+    background-color: var(--theme-dark-background-500, #050b14);
+  }
+
+  .language-select option {
+    @apply flex items-center gap-2 px-3 py-1.5 text-sm/6 hover:bg-black/10 focus:bg-black/10 dark:hover:bg-white/10 dark:focus:bg-white/10;
+  }
+
+  .language-select option::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  .language-select option:checked::before {
+    background: currentColor;
+    mask: url("./language-check.svg") center / contain no-repeat;
+  }
+}
+
 @media (max-width: 640px) {
   .auth-network {
     opacity: 0.44;

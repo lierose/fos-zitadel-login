@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "Taal",
+    "languageChangeFailed": "Kan de taal niet wijzigen. Probeer het opnieuw.",
     "back": "Terug",
     "title": "Inloggen met Zitadel"
   },

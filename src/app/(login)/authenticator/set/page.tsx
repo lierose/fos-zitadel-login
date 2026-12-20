@@ -41,19 +41,26 @@ export default async function Page(props: { searchParams: Promise<Record<string 
     ? await loadSessionById(sessionId, organization)
     : await loadSessionByLoginname(loginName, organization);
 
-  async function getAuthMethodsAndUser(session?: Session) {
+  async function loadAuthenticatorData(session?: Session) {
     const userId = session?.factors?.user?.id;
 
     if (!userId) {
       throw Error("Could not get user id from session");
     }
 
-    const methods = await listAuthenticationMethodTypes({ serviceConfig, userId });
-    const user = await getUserByID({ serviceConfig, userId });
+    const sessionOrganization = session?.factors?.user?.organizationId;
+    const [methods, user, branding, loginSettings] = await Promise.all([
+      listAuthenticationMethodTypes({ serviceConfig, userId }),
+      getUserByID({ serviceConfig, userId }),
+      getBrandingSettings({ serviceConfig, organization: sessionOrganization }),
+      getLoginSettings({ serviceConfig, organization: sessionOrganization }),
+    ]);
 
     const humanUser = user.user?.type.case === "human" ? user.user?.type.value : undefined;
 
     return {
+      branding,
+      loginSettings,
       id: session?.id,
       factors: session?.factors,
       authMethods: methods.authMethodTypes ?? [],
@@ -72,7 +79,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
       },
     });
 
-    return getAuthMethodsAndUser(session);
+    return loadAuthenticatorData(session);
   }
 
   async function loadSessionById(sessionId: string, organization?: string) {
@@ -83,7 +90,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
     }
 
     const sessionResponse = await getSession({ serviceConfig, sessionId: recent.id, sessionToken: recent.token });
-    return getAuthMethodsAndUser(sessionResponse.session);
+    return loadAuthenticatorData(sessionResponse.session);
   }
 
   if (!sessionWithData || !sessionWithData.factors || !sessionWithData.factors.user) {
@@ -94,12 +101,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
     );
   }
 
-  const branding = await getBrandingSettings({ serviceConfig, organization: sessionWithData.factors.user?.organizationId });
-
-  const loginSettings = await getLoginSettings({
-    serviceConfig,
-    organization: sessionWithData.factors.user?.organizationId,
-  });
+  const { branding, loginSettings } = sessionWithData;
 
   // check if user was verified recently
   const isUserVerified = await checkUserVerification(sessionWithData.factors.user?.id);

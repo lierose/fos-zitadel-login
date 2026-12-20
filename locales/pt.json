@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "Idioma",
+    "languageChangeFailed": "Não foi possível alterar o idioma. Tente novamente.",
     "back": "Voltar",
     "title": "Entrar com Zitadel"
   },

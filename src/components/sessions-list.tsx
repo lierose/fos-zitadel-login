@@ -10,13 +10,14 @@ import { Translated } from "./translated";
 
 type Props = {
   sessions: Session[];
+  now: Date;
   requestId?: string;
   organizationNames?: Record<string, string>;
 };
 
-export function SessionsList({ sessions, requestId, organizationNames = {} }: Props) {
+export function SessionsList({ sessions, now, requestId, organizationNames = {} }: Props) {
   const [list, setList] = useState<Session[]>(sessions);
-  const groups = useMemo(() => groupAccountSessions(list, organizationNames), [list, organizationNames]);
+  const groups = useMemo(() => groupAccountSessions(list, organizationNames, now), [list, organizationNames, now]);
   const available = groups.filter(({ valid }) => valid);
   const expired = groups.filter(({ valid }) => !valid);
   const [expiredOpen, setExpiredOpen] = useState(expired.length === 1);
@@ -50,6 +51,7 @@ export function SessionsList({ sessions, requestId, organizationNames = {} }: Pr
               <SessionItem
                 key={group.key}
                 group={group}
+                now={now}
                 requestId={requestId}
                 onForgotten={() => forgetGroup(group.sessionIds)}
               />
@@ -78,6 +80,7 @@ export function SessionsList({ sessions, requestId, organizationNames = {} }: Pr
                 <SessionItem
                   key={group.key}
                   group={group}
+                  now={now}
                   requestId={requestId}
                   onForgotten={() => forgetGroup(group.sessionIds)}
                 />
