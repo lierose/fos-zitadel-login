@@ -3,6 +3,7 @@ import { AppTiles } from "@/components/app-tiles";
 import { Button, ButtonVariants } from "@/components/button";
 import { DynamicTheme } from "@/components/dynamic-theme";
 import { EnableMfaButton } from "@/components/enable-mfa-button";
+import { ThemeIcon } from "@/components/theme-icon";
 import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";
 import { AppCatalogConfigError, getAppCatalog, profileUrlForApps } from "@/lib/app-catalog";
@@ -14,7 +15,7 @@ import { listActiveUserAuthorizations, matchAppsToAuthorizations } from "@/lib/s
 import { getServiceConfig } from "@/lib/service-url";
 import { isSessionValid, loadMostRecentSession } from "@/lib/session";
 import { getBrandingSettings, getSession, ServiceConfig } from "@/lib/zitadel";
-import { CircleUserRound, LogOut, ShieldCheck } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
@@ -175,7 +176,7 @@ export default async function Page(props: { searchParams: Promise<Record<string,
                 href={profileUrl}
                 className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium text-[var(--auth-muted)] transition-colors hover:text-[var(--auth-accent)] focus-visible:ring-2 focus-visible:ring-[var(--auth-focus)] focus-visible:outline-none"
               >
-                <CircleUserRound aria-hidden="true" className="h-5 w-5" />
+                <ThemeIcon lightSrc="/brands/security_onLight.svg" darkSrc="/brands/security_onDark.svg" />
                 <Translated i18nKey="myProfile" namespace="signedin.portal" />
               </a>
             )}

@@ -30,6 +30,8 @@ Keep this file updated when code changes. It is the source for release notes.
   touch input, localized labels, and right-to-left text.
 - Speed up the sign-in form and application portal by loading independent ZITADEL settings and authentication
   methods in parallel.
+- Keep the published FOS, Poller, Security and Smart Home Connect artwork for both themes and the Security icon
+  on the portal profile shortcut.
 - Group remembered sessions by user and organization, separate available and expired accounts, and place account
   removal in an overflow menu.
 
