@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "Sprache",
+    "languageChangeFailed": "Sprachwechsel fehlgeschlagen. Bitte erneut versuchen.",
     "back": "Zurück",
     "title": "Anmelden mit Zitadel"
   },

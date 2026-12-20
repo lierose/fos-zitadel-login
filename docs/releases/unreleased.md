@@ -22,6 +22,14 @@ Keep this file updated when code changes. It is the source for release notes.
   that do not use ZITADEL OIDC or SAML themselves.
 - Redesign authentication, account selection, and the application portal as one responsive IFA interface with
   task-specific panel widths and shared accessible controls.
+- Reduce the account picker's JavaScript download by using the existing locale formatter for relative timestamps.
+- Avoid a redundant policy lookup when continuing to the portal with a remembered account and load independent
+  authenticator setup details in parallel.
+- Load the password page faster by fetching independent session and organization settings in parallel.
+- Reduce the login and portal JavaScript download with a native language selector that supports keyboard and
+  touch input, localized labels, and right-to-left text.
+- Speed up the sign-in form and application portal by loading independent ZITADEL settings and authentication
+  methods in parallel.
 - Group remembered sessions by user and organization, separate available and expired accounts, and place account
   removal in an overflow menu.
 

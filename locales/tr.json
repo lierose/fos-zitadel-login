@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "Dil",
+    "languageChangeFailed": "Dil değiştirilemedi. Tekrar deneyin.",
     "back": "Geri",
     "title": "Zitadel ile Giriş"
   },

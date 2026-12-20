@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "言語",
+    "languageChangeFailed": "言語を変更できませんでした。もう一度お試しください。",
     "back": "戻る",
     "title": "Zitadelでログイン"
   },

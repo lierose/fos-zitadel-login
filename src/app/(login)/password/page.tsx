@@ -6,7 +6,6 @@ import { UserAvatar } from "@/components/user-avatar";
 import { getServiceConfig } from "@/lib/service-url";
 import { loadMostRecentSession } from "@/lib/session";
 import { getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/zitadel";
-import { Organization } from "@zitadel/proto/zitadel/org/v2/org_pb";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { headers } from "next/headers";
@@ -18,37 +17,29 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page(props: { searchParams: Promise<Record<string | number | symbol, string | undefined>> }) {
   const searchParams = await props.searchParams;
-  let { loginName, organization, requestId } = searchParams;
+  const { loginName, organization, requestId } = searchParams;
 
   const _headers = await headers();
   const { serviceConfig } = getServiceConfig(_headers);
 
-  let defaultOrganization;
-  if (!organization) {
-    const org: Organization | null = await getDefaultOrg({ serviceConfig });
+  const loadSettings = (orgId?: string) =>
+    Promise.all([
+      getBrandingSettings({ serviceConfig, organization: orgId }),
+      getLoginSettings({ serviceConfig, organization: orgId }),
+    ]);
 
-    if (org) {
-      defaultOrganization = org.id;
-    }
-  }
+  // Only an explicit organization lets us start policy reads before session discovery.
+  const [sessionFactors, defaultOrg, scopedSettings] = await Promise.all([
+    loadMostRecentSession({ serviceConfig, sessionParams: { loginName, organization } }),
+    organization ? undefined : getDefaultOrg({ serviceConfig }),
+    organization ? loadSettings(organization) : undefined,
+  ]);
 
-  // also allow no session to be found (ignoreUnkownUsername)
-  const sessionFactors = await loadMostRecentSession({
-    serviceConfig,
-    sessionParams: {
-      loginName,
-      organization,
-    },
-  });
-
-  const branding = await getBrandingSettings({
-    serviceConfig,
-    organization: organization ?? sessionFactors?.factors?.user?.organizationId ?? defaultOrganization,
-  });
-  const loginSettings = await getLoginSettings({
-    serviceConfig,
-    organization: organization ?? sessionFactors?.factors?.user?.organizationId ?? defaultOrganization,
-  });
+  // Unknown usernames may have no session. Keep the default separate from the caller's scope.
+  const defaultOrganization = defaultOrg?.id;
+  const [branding, loginSettings] =
+    scopedSettings ??
+    (await loadSettings(organization ?? sessionFactors?.factors?.user?.organizationId ?? defaultOrganization));
 
   return (
     <DynamicTheme branding={branding}>

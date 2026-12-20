@@ -102,7 +102,8 @@ export default async function Page(props: { searchParams: Promise<Record<string 
 
       <div className="w-full">
         <div className="flex w-full flex-col space-y-4">
-          <SessionsList sessions={sessions} requestId={requestId} organizationNames={organizationNames} />
+          {/* Use the same timestamp for grouping and relative labels during server rendering and hydration. */}
+          <SessionsList now={new Date()} sessions={sessions} requestId={requestId} organizationNames={organizationNames} />
           <Link
             href={`/loginname?` + params}
             className="border-divider-light dark:border-divider-dark flex min-h-12 w-full items-center justify-center gap-3 rounded-md border px-4 py-3 font-medium transition hover:bg-black/5 focus-visible:outline-none dark:hover:bg-white/10"

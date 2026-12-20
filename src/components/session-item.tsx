@@ -6,8 +6,7 @@ import { sendLoginname } from "@/lib/server/loginname";
 import { clearSession, continueWithSession, ContinueWithSessionCommand } from "@/lib/server/session";
 import { ArrowPathIcon, ArrowRightIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import { timestampDate } from "@zitadel/client";
-import moment from "moment";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AutoSubmitForm } from "./auto-submit-form";
@@ -16,12 +15,13 @@ export { getSessionPresentation as isSessionPrimaryFactorAndLifetimeValid } from
 
 type Props = {
   group: AccountSessionGroup;
+  now: Date;
   onForgotten: () => void;
   requestId?: string;
 };
 
-export function SessionItem({ group, onForgotten, requestId }: Props) {
-  const locale = useLocale();
+export function SessionItem({ group, now, onForgotten, requestId }: Props) {
+  const formatter = useFormatter();
   const t = useTranslations("accounts");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -29,25 +29,14 @@ export function SessionItem({ group, onForgotten, requestId }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
 
-  moment.locale(locale === "zh" ? "zh-cn" : locale);
-
-  const relativeVerified = group.verifiedAt ? moment(timestampDate(group.verifiedAt)).fromNow() : "";
-  const expirationDate = group.selectedSession.expirationDate
-    ? timestampDate(group.selectedSession.expirationDate)
-    : undefined;
-  const relativeExpired =
-    expirationDate && expirationDate.getTime() <= Date.now()
-      ? moment(expirationDate).fromNow()
-      : group.verifiedAt
-        ? relativeVerified
-        : group.selectedSession.changeDate
-          ? moment(timestampDate(group.selectedSession.changeDate)).fromNow()
-          : moment().fromNow();
-  const status = group.valid
-    ? isActiveNow(group.verifiedAt)
+  const { expirationDate, changeDate } = group.selectedSession;
+  const expiresAt = expirationDate ? timestampDate(expirationDate) : undefined;
+  const lastActivity = group.verifiedAt ?? changeDate;
+  const statusDate = expiresAt && expiresAt <= now ? expiresAt : lastActivity ? timestampDate(lastActivity) : now;
+  const status =
+    group.valid && isActiveNow(group.verifiedAt, now)
       ? t("activeNow")
-      : t("verifiedStatus", { time: relativeVerified })
-    : t("expiredStatus", { time: relativeExpired });
+      : t(group.valid ? "verifiedStatus" : "expiredStatus", { time: formatter.relativeTime(statusDate, now) });
 
   async function selectAccount() {
     setLoading(true);
