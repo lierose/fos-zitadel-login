@@ -107,15 +107,11 @@ export async function isSessionValid({
   const validPassword = session?.factors?.password?.verifiedAt;
   const validPasskey = session?.factors?.webAuthN?.verifiedAt;
 
-  // Get login settings to determine if MFA is actually required by policy
-  const loginSettings = await getLoginSettings({ serviceConfig, organization: session.factors?.user?.organizationId });
-
-  // Use the existing shouldEnforceMFA function to determine if MFA is required
+  const [loginSettings, authMethodTypes] = await Promise.all([
+    getLoginSettings({ serviceConfig, organization: session.factors.user.organizationId }),
+    listAuthenticationMethodTypes({ serviceConfig, userId: session.factors.user.id }),
+  ]);
   const isMfaRequired = shouldEnforceMFA(session, loginSettings);
-
-  // Always check auth methods to see if the user has MFA factors configured
-  const authMethodTypes = await listAuthenticationMethodTypes({ serviceConfig, userId: session.factors.user.id });
-
   const authMethods = authMethodTypes.authMethodTypes;
   // Filter to only MFA methods (exclude PASSWORD and PASSKEY)
   const mfaMethods = authMethods?.filter(

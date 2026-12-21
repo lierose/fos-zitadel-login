@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "اللغة",
+    "languageChangeFailed": "تعذر تغيير اللغة. حاول مرة أخرى.",
     "back": "رجوع",
     "title": "تسجيل الدخول باستخدام Zitadel"
   },

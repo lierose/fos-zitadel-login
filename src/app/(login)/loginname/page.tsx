@@ -35,16 +35,12 @@ export default async function Page(props: { searchParams: Promise<Record<string 
     }
   }
 
-  const loginSettings = await getLoginSettings({ serviceConfig, organization: organization ?? defaultOrganization });
-
-  const identityProviders = await getActiveIdentityProviders({
-    serviceConfig,
-    orgId: organization ?? defaultOrganization,
-  }).then((resp) => {
-    return resp.identityProviders;
-  });
-
-  const branding = await getBrandingSettings({ serviceConfig, organization: organization ?? defaultOrganization });
+  const orgId = organization ?? defaultOrganization;
+  const [loginSettings, { identityProviders }, branding] = await Promise.all([
+    getLoginSettings({ serviceConfig, organization: orgId }),
+    getActiveIdentityProviders({ serviceConfig, orgId }),
+    getBrandingSettings({ serviceConfig, organization: orgId }),
+  ]);
   const hasRememberedAccounts = (await getAllSessionCookieIds()).length > 0;
 
   return (

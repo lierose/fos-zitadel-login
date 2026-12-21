@@ -1,5 +1,7 @@
 {
   "common": {
+    "language": "Idioma",
+    "languageChangeFailed": "No se pudo cambiar el idioma. Inténtalo de nuevo.",
     "back": "Atrás",
     "title": "Iniciar sesión con Zitadel"
   },

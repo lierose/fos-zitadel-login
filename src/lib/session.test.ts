@@ -101,6 +101,25 @@ describe("isSessionValid", () => {
     return defaultSession;
   };
 
+  test("checks configured factors while the user’s organization policy is loading", async () => {
+    const serviceConfig = { baseUrl: mockServiceUrl };
+    const policy = Promise.withResolvers<undefined>();
+    vi.mocked(zitadelModule.getLoginSettings).mockReturnValueOnce(policy.promise);
+    vi.mocked(zitadelModule.listAuthenticationMethodTypes).mockResolvedValueOnce({
+      $typeName: "zitadel.user.v2.ListAuthenticationMethodTypesResponse",
+      authMethodTypes: [AuthenticationMethodType.TOTP],
+    });
+    vi.mocked(verifyHelperModule.shouldEnforceMFA).mockReturnValueOnce(false);
+
+    const valid = isSessionValid({ serviceConfig, session: createMockSession() });
+    expect(zitadelModule.getLoginSettings).toHaveBeenCalledWith({ serviceConfig, organization: mockOrganizationId });
+    expect(zitadelModule.listAuthenticationMethodTypes).toHaveBeenCalledWith({ serviceConfig, userId: mockUserId });
+    policy.resolve(undefined);
+
+    // A configured TOTP still needs verification even when the policy does not mandate MFA.
+    await expect(valid).resolves.toBe(false);
+  });
+
   describe("when session has no user", () => {
     test("should return false and log warning", async () => {
       const consoleSpy = vi.spyOn(console, "warn").mockImplementation(() => {});

@@ -85,7 +85,11 @@ export async function continueWithSession({ requestId, ...session }: ContinueWit
     return { error: t("couldNotContinueSession") };
   }
 
-  const loginSettings = await getLoginSettings({ serviceConfig, organization: session.factors.user.organizationId });
+  // Direct portal sign-in ignores the default redirect. Session validation still reads the current MFA policy.
+  const loginSettings =
+    requestId && session.id
+      ? await getLoginSettings({ serviceConfig, organization: session.factors.user.organizationId })
+      : undefined;
 
   // Validate session (including MFA) before completing the flow
   const valid = await isSessionValid({ serviceConfig, session: session as Session });
@@ -124,13 +128,10 @@ export async function continueWithSession({ requestId, ...session }: ContinueWit
     );
   }
 
-  return completeFlowOrGetUrl(
-    {
-      loginName: session.factors.user.loginName,
-      organization: session.factors.user.organizationId,
-    },
-    loginSettings?.defaultRedirectUri,
-  );
+  return completeFlowOrGetUrl({
+    loginName: session.factors.user.loginName,
+    organization: session.factors.user.organizationId,
+  });
 }
 
 export type UpdateSessionCommand = {
