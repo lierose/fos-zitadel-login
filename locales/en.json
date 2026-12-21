@@ -167,7 +167,9 @@
       "failedPrecondition": "Failed precondition",
       "sessionNotValid": "Session is not valid",
       "passwordVerificationMissing": "Password verification is missing.",
-      "passwordVerificationTooOld": "Password verification is too old. Please verify your password again."
+      "passwordVerificationTooOld": "Password verification is too old. Please verify your password again.",
+      "passwordResetNotAllowed": "Password reset is not allowed. Contact your administrator for more information.",
+      "localAuthenticationNotAllowed": "Local authentication is not allowed! Contact your administrator for more information."
     }
   },
   "idp": {
@@ -179,6 +181,7 @@
     "signInWithAzureAD": "Sign in with AzureAD",
     "signInWithGithub": "Sign in with GitHub",
     "signInWithGitlab": "Sign in with GitLab",
+    "signInWithZitadel": "Sign in with Zitadel",
     "loginError": {
       "title": "Login failed",
       "description": "An error occurred while trying to login."
@@ -218,6 +221,7 @@
       "userCreationFailed": "Failed to create user account",
       "orgResolutionFailed": "Could not determine organization for registration",
       "sessionCreationFailed": "Could not create session or determine redirect",
+      "projectAccessRequired": "You are signed in, but your account does not have access to anything yet. Contact your organization administrator for help.",
       "unknownError": "An unknown error occurred"
     }
   },
@@ -254,6 +258,7 @@
       "emailDescription": "Enter the code you received via email.",
       "noCodeReceived": "Didn't receive a code?",
       "resendCode": "Resend code",
+      "resendCodeIn": "Resend code ({seconds}s)",
       "submit": "Continue",
       "labels": {
         "code": "Code"
@@ -268,6 +273,11 @@
       "smsDescription": "Enter your phone number to receive a code via SMS.",
       "emailDescription": "Enter your email address to receive a code via email.",
       "totpRegisterDescription": "Scan the QR Code or navigate to the URL manually.",
+      "emailAddDescription": "Use a one-time code sent to your verified email address as a second factor.",
+      "smsAddDescription": "Use a one-time code sent to your verified phone number as a second factor.",
+      "add": "Add",
+      "emailAdded": "Code via email added.",
+      "smsAdded": "Code via SMS added.",
       "submit": "Continue",
       "labels": {
         "code": "Code"
@@ -275,6 +285,16 @@
       "required": {
         "code": "This field is required"
       }
+    },
+    "errors": {
+      "couldNotRequestChallenge": "Could not request OTP challenge",
+      "couldNotVerifyCode": "Could not verify OTP code",
+      "couldNotGetSession": "Your session could not be loaded. Please sign in again.",
+      "invalidMethod": "This second factor is not supported.",
+      "couldNotAddEmail": "Code via email could not be added.",
+      "couldNotAddSms": "Code via SMS could not be added.",
+      "emailNotVerified": "Verify your email address before adding codes via email.",
+      "phoneNotVerified": "Verify your phone number before adding codes via SMS."
     }
   },
   "passkey": {
@@ -305,7 +325,15 @@
         "link": "Passkey Authentication"
       },
       "skip": "Skip",
-      "submit": "Continue"
+      "submit": "Continue",
+      "errors": {
+        "couldNotRegister": "Could not start the passkey registration",
+        "linkInvalid": "This link has already been used or has expired. Please request a new one.",
+        "registrationCancelled": "The passkey registration was cancelled or not allowed. Press Continue to try again.",
+        "alreadyRegistered": "This device already has a passkey for this account.",
+        "registrationFailed": "An error occurred during passkey registration",
+        "couldNotVerify": "Could not verify passkey"
+      }
     }
   },
   "u2f": {
@@ -368,7 +396,8 @@
       "couldNotCreateSession": "Could not create session",
       "userNotFound": "User not found in the system",
       "couldNotLinkIDP": "Could not link IDP to user",
-      "couldNotRegisterUser": "Could not register user"
+      "couldNotRegisterUser": "Could not register user",
+      "sessionMismatch": "The registration was started in another browser. Please sign in with your identity provider again."
     }
   },
   "invite": {
@@ -442,8 +471,6 @@
       "couldNotLoadAuthenticators": "Could not load possible authenticators",
       "couldNotCreateSession": "Could not create session",
       "noHostFound": "No host found",
-      "userAlreadyVerified": "User is already verified!",
-      "couldNotResendInvite": "Could not resend invite",
       "inviteSendFailed": "Failed to send invitation email",
       "emailSendFailed": "Failed to send verification email",
       "contextMissing": "An error occurred. Please try again."
@@ -454,7 +481,15 @@
     "description": "Select the method you would like to authenticate",
     "noMethodsAvailable": "No authentication methods available",
     "allSetup": "You have already setup an authenticator!",
-    "linkWithIDP": "or link with an Identity Provider"
+    "linkWithIDP": "or link with an Identity Provider",
+    "methods": {
+      "totp": "Authenticator App",
+      "u2f": "Universal Second Factor",
+      "otpEmail": "Code via Email",
+      "otpSms": "Code via SMS",
+      "passkey": "Passkeys",
+      "password": "Password"
+    }
   },
   "device": {
     "usercode": {
@@ -472,6 +507,7 @@
       "title": "{appName} would like to connect",
       "description": "{appName} will have access to:",
       "disclaimer": "By clicking Allow, you allow {appName} and Zitadel to use your information in accordance with their respective terms of service and privacy policies. You can revoke this access at any time.",
+      "usercode": "Code displayed on your device:",
       "submit": "Allow",
       "deny": "Deny"
     },
@@ -486,9 +522,20 @@
     "noUserCode": "No user code provided!",
     "noDeviceRequest": "No device request found.",
     "unknownContext": "Could not get the context of the user. Make sure to enter the username first or provide a loginName as searchParam.",
-    "sessionExpired": "Your current session has expired. Please login again.",
+    "sessionExpired": "Your session has expired or requires re-authentication. Please sign in again.",
+    "sessionResolution": {
+      "cookieMissing": "The browser session required to continue could not be found. Please restart the sign-in process.",
+      "cookieInvalid": "Your browser session is no longer valid. Please restart the sign-in process.",
+      "entryNotFound": "The login session for this account is no longer available. Please sign in again.",
+      "sessionNotFound": "This login session has ended or expired. Please sign in again.",
+      "lookupFailed": "We could not verify your login session. Please try again.",
+      "restart": "Restart sign-in"
+    },
     "failedLoading": "Failed to load data. Please try again.",
     "tryagain": "Try Again",
-    "couldNotContinueSession": "Could not continue with session - missing user information"
+    "couldNotContinueSession": "Could not continue with session - missing user information",
+    "couldNotClearSession": "Could not end the session. Please try again.",
+    "secondFactorRequired": "Verify your second factor first to set up a new authentication method.",
+    "authenticatorNotAllowed": "This authentication method is not allowed for your organization."
   }
 }

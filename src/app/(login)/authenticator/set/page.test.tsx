@@ -1,6 +1,6 @@
-import { getSessionCookieById } from "@/lib/cookies";
-import { loadMostRecentSession } from "@/lib/session";
-import { checkUserVerification } from "@/lib/verify-helper";
+import { getSessionCookieById } from "@/lib/server/cookies";
+import { loadMostRecentSession } from "@/lib/server/session";
+import { checkUserVerification } from "@/lib/server/verify-helper";
 import {
   getActiveIdentityProviders,
   getBrandingSettings,
@@ -8,7 +8,7 @@ import {
   getSession,
   getUserByID,
   listAuthenticationMethodTypes,
-} from "@/lib/zitadel";
+} from "@/lib/server/zitadel";
 import { create } from "@zitadel/client";
 import { SessionSchema } from "@zitadel/proto/zitadel/session/v2/session_pb";
 import { GetSessionResponseSchema } from "@zitadel/proto/zitadel/session/v2/session_service_pb";
@@ -27,11 +27,13 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("next-intl/server", () => ({ getTranslations: vi.fn() }));
-vi.mock("@/lib/service-url", () => ({ getServiceConfig: () => ({ serviceConfig: { baseUrl: "https://login.example" } }) }));
-vi.mock("@/lib/session", () => ({ loadMostRecentSession: vi.fn() }));
-vi.mock("@/lib/cookies", () => ({ getSessionCookieById: vi.fn() }));
-vi.mock("@/lib/verify-helper", () => ({ checkUserVerification: vi.fn() }));
-vi.mock("@/lib/zitadel", () => ({
+vi.mock("@/lib/server/service-url", () => ({
+  getServiceConfig: () => ({ serviceConfig: { baseUrl: "https://login.example" } }),
+}));
+vi.mock("@/lib/server/session", () => ({ loadMostRecentSession: vi.fn() }));
+vi.mock("@/lib/server/cookies", () => ({ getSessionCookieById: vi.fn() }));
+vi.mock("@/lib/server/verify-helper", () => ({ checkUserVerification: vi.fn() }));
+vi.mock("@/lib/server/zitadel", () => ({
   getLoginSettings: vi.fn(),
   getBrandingSettings: vi.fn(),
   getUserByID: vi.fn(),

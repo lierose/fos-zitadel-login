@@ -1,6 +1,5 @@
 {
   "name": "@zitadel/proto",
-  "version": "4.16.2-fos.0",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
@@ -85,5 +84,6 @@
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "^2.12.0"
-  }
+  },
+  "version": "4.22.1-fos.0"
 }

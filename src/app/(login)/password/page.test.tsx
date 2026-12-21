@@ -1,5 +1,5 @@
-import { loadMostRecentSession } from "@/lib/session";
-import { getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/zitadel";
+import { loadMostRecentSession } from "@/lib/server/session";
+import { getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/server/zitadel";
 import { cleanup, render, screen } from "@testing-library/react";
 import { create } from "@zitadel/client";
 import { OrganizationSchema } from "@zitadel/proto/zitadel/org/v2/org_pb";
@@ -11,9 +11,11 @@ import Page from "./page";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next-intl/server", () => ({ getTranslations: vi.fn() }));
-vi.mock("@/lib/service-url", () => ({ getServiceConfig: () => ({ serviceConfig: { baseUrl: "https://login.example" } }) }));
-vi.mock("@/lib/session", () => ({ loadMostRecentSession: vi.fn() }));
-vi.mock("@/lib/zitadel", () => ({
+vi.mock("@/lib/server/service-url", () => ({
+  getServiceConfig: () => ({ serviceConfig: { baseUrl: "https://login.example" } }),
+}));
+vi.mock("@/lib/server/session", () => ({ loadMostRecentSession: vi.fn() }));
+vi.mock("@/lib/server/zitadel", () => ({
   getDefaultOrg: vi.fn(),
   getLoginSettings: vi.fn(),
   getBrandingSettings: vi.fn(),
@@ -39,6 +41,7 @@ describe("password page settings", () => {
   afterEach(cleanup);
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(loadMostRecentSession).mockResolvedValue(undefined);
     vi.mocked(getDefaultOrg).mockResolvedValue(create(OrganizationSchema, { id: "default-org" }));
   });
 
@@ -77,7 +80,8 @@ describe("password page settings", () => {
     render(await passwordPage());
     expect(getLoginSettings).toHaveBeenCalledWith({ serviceConfig, organization: "default-org" });
     expect(screen.getByRole("form")).not.toHaveAttribute("data-org");
-    expect(Boolean(screen.queryByText("unknownContext"))).toBe(!ignoreUnknownUsernames);
+    // The upstream password fallback deliberately avoids exposing session existence.
+    expect(screen.queryByText("unknownContext")).toBeNull();
   });
 
   it("keeps the instance scope if neither the session nor a default organization is available", async () => {

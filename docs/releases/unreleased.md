@@ -2,11 +2,18 @@
 
 Keep this file updated when code changes. It is the source for release notes.
 
+## Security
+
+- Update Login V2 and generated TypeScript clients to ZITADEL 4.22.1, including session cookie signing, enrollment guards and authorization-flow fixes. Preserve the IFA portal, remembered-account presentation and root-path build.
+
 ## Added
 
+- Add optional per-application `STAGE`, `DEMO`, and `TEST` chips configured through each `APP_CATALOG_JSON` entry's
+  `env` field.
 - Add a server-rendered application portal that reads its catalog from `APP_CATALOG_JSON` and shows applications based
   on the signed-in user's active project role assignments in ZITADEL.
 - Add theme-specific local brand logos for applications such as Nomad.
+- Add Security and Smart Home Connect brand artwork for light and dark themes.
 - Add the official light and dark IFA logo assets and a reusable inline-SVG network background.
 - Replace the ZITADEL browser, Apple touch, Android, and Windows favicons with IFA wordmark icons derived from the
   official SVG artwork.
@@ -16,6 +23,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Changed
 
+- Refresh the FOS application logo and use the Security mark for the portal's profile shortcut and Organization
+  Settings catalog entry.
 - Simplify the shared login header to the IFA symbol alone, increase its size by ten percent, and align the language
   selector's rounded shape with the surrounding footer controls.
 - Require an active authorization for the exact configured ZITADEL project for every portal entry, including targets
@@ -37,6 +46,10 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Fixed
 
+- Include the generated ZITADEL client distribution in clean checkouts so production container builds can resolve
+  the client's root, Node, and V2 exports.
+- Show a localized, user-friendly message when authentication succeeds but the account lacks a required project role,
+  instead of exposing a generic or internal ZITADEL error.
 - Proxy the exact `/idps/callback` path to ZITADEL so external identity-provider callbacks do not fall through to a
   Next.js 404.
 - Show catalog applications and their profile shortcuts for active project authorizations without roles when the
@@ -54,6 +67,10 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Ops
 
+- Add a local pre-commit build that verifies the staged snapshot with the production Dockerfile.
+- Publish release images to `registry.ifasystems.io` by default.
+- Add `make release` and `make release-local` flows for tagged multi-architecture container releases through CI or a
+  local Docker builder.
 - Grant the login client `user.grant.read` and configure FOS, Smart Home Connect, Security Console, Deployment Buddy,
   Grafana, and Temporal through the server-only `APP_CATALOG_JSON` deployment variable.
 - Grant the login client `org.read` to show organization names when a user has remembered sessions in multiple

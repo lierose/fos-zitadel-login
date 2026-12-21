@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { listOrganizations } = vi.hoisted(() => ({ listOrganizations: vi.fn() }));
 
-vi.mock("./service", () => ({
+vi.mock("./server/service", () => ({
   createServiceForHost: vi.fn(async () => ({ listOrganizations })),
 }));
 
-import { getOrganizationByID } from "./zitadel";
+import { getOrganizationByID } from "./server/zitadel";
 
 describe("getOrganizationByID", () => {
   beforeEach(() => {

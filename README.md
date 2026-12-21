@@ -27,9 +27,8 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
 
   ```json
   [
-    { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "fos-project-id" },
-    { "id": "smart-home-connect", "name": "Smart Home Connect", "url": "https://smart-home.example.se", "projectId": "project-id" },
-    { "id": "security-console", "name": "Security Console", "url": "https://security.example.se", "projectId": "fos-project-id", "profilePath": "/profile" },
+    { "id": "fos", "name": "FOS", "url": "https://fos.example.se", "projectId": "fos-project-id", "icon": "/brands/fos_onLight.svg", "iconDark": "/brands/fos_onDark.svg", "env": "stage" },
+    { "id": "security-console", "name": "Organization settings", "url": "https://security.example.se", "projectId": "fos-project-id", "profilePath": "/profile", "icon": "/brands/security_onLight.svg", "iconDark": "/brands/security_onDark.svg" },
     { "id": "deployment-buddy", "name": "Deployment Buddy", "url": "https://deploy.example.se", "projectId": "project-id" },
     { "id": "grafana", "name": "Grafana", "url": "https://grafana.example.se", "projectId": "project-id", "icon": "/brands/grafana_onLight.svg", "iconDark": "/brands/grafana_onDark.svg" },
     { "id": "temporal", "name": "Temporal", "url": "https://temporal.example.se", "projectId": "project-id", "icon": "/brands/temporal_onLight.svg", "iconDark": "/brands/temporal_onDark.svg" },
@@ -37,8 +36,15 @@ Configure `ZITADEL_API_URL` and one supported login-client credential in `.env.l
   ]
   ```
 
+  Set an entry's optional `env` field to `stage`, `demo`, or `test` to show the corresponding uppercase environment
+  chip in the bottom-right corner of that application's tile. Omit `env` for production applications.
+
+  Theme-specific Smart Home Connect artwork is already available at
+  `public/brands/smart-home-connect_onLight.svg` and `public/brands/smart-home-connect_onDark.svg` for when that app is
+  added to the catalog.
+
   Multiple entries may intentionally use the same project ID. In the example,
-  one active FOS project authorization makes both FOS and Security Console
+  one active FOS project authorization makes both FOS and Organization Settings
   eligible for display; set the same `allowedRoles` on both entries if a role
   allowlist is also required.
 
@@ -83,7 +89,11 @@ make smoke
 
 The container exposes port 3000 and provides `/healthy` and `/ready` probes.
 
-The default image reference is `registry.liero.se/ifa-zitadel-login-v2:latest` (a slash is required between registry and repository). Local builds also receive an architecture-specific `git-<sha>-<arch>` tag. Override the defaults when needed:
+Run `make install-hooks` once after cloning. The pre-commit hook formats staged
+files and builds a clean snapshot of the Git index with the production
+Dockerfile. Run the same build explicitly at any time with `make verify-commit`.
+
+The default image reference is `registry.ifasystems.io/ifa-zitadel-login-v2:latest` (a slash is required between registry and repository). Local builds also receive an architecture-specific `git-<sha>-<arch>` tag. Override the defaults when needed:
 
 ```sh
 make image TAG=v4.16.2 PLATFORM=linux/amd64
@@ -94,6 +104,30 @@ make push TAG=v4.16.2
 ```
 
 `make push` requires an authenticated Docker client. It builds a multi-architecture manifest for `linux/amd64` and `linux/arm64`, then pushes both the selected tag and the Git SHA tag. Override `PLATFORMS` to change that set.
+
+## Release
+
+Create a release from a clean worktree with:
+
+```sh
+make release
+```
+
+The command proposes the next patch version based on the latest stable `vX.Y.Z`
+tag and asks for confirmation. Pass `VERSION=v4.16.3` to select a version
+explicitly. A new tag is pushed to `origin`, where the release workflow builds
+and publishes multi-architecture images tagged with both the version and
+`latest`. If the remote tag already exists, the command uses `gh` to dispatch
+the workflow again. The repository must provide `REGISTRY_USERNAME` and
+`REGISTRY_PASSWORD` Actions secrets for `registry.ifasystems.io`.
+
+To build the tagged commit and push the same images from the local machine, use:
+
+```sh
+make release-local VERSION=v4.16.3
+```
+
+Set `RELEASE_PUSH_LATEST=0` to avoid updating `latest` in the local flow.
 
 ## ZITADEL Login V2 URL
 

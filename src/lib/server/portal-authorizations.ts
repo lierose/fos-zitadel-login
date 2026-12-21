@@ -1,8 +1,8 @@
 import "server-only";
 
 import { AppCatalogEntry } from "@/lib/app-catalog";
-import { createServiceForHost } from "@/lib/service";
-import { ServiceConfig } from "@/lib/zitadel";
+import { createServiceForHost } from "@/lib/server/service";
+import { ServiceConfig } from "@/lib/server/zitadel";
 import { Authorization, AuthorizationFieldName, State } from "@zitadel/proto/zitadel/authorization/v2/authorization_pb";
 import { AuthorizationService } from "@zitadel/proto/zitadel/authorization/v2/authorization_service_pb";
 

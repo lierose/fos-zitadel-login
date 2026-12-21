@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { setLanguageCookie } from "@/lib/cookies";
+import { setLanguageCookie } from "@/lib/server/cookies";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useLocale } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +9,7 @@ vi.mock("next-intl", () => ({
   useLocale: vi.fn(),
   useTranslations: () => (key: string) => (key === "language" ? "Language" : key),
 }));
-vi.mock("@/lib/cookies", () => ({ setLanguageCookie: vi.fn() }));
+vi.mock("@/lib/server/cookies", () => ({ setLanguageCookie: vi.fn() }));
 
 const languages = [
   { code: "en", name: "English" },

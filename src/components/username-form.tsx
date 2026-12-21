@@ -1,7 +1,8 @@
 "use client";
 
+import { sendLoginname } from "@/lib/actions/loginname";
 import { handleServerActionResponse } from "@/lib/client-utils";
-import { sendLoginname } from "@/lib/server/loginname";
+import { useSettledAction } from "@/lib/settled-action";
 import { LoginSettings } from "@zitadel/proto/zitadel/settings/v2/login_settings_pb";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -9,10 +10,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Alert } from "./alert";
-import { AutoSubmitForm } from "./auto-submit-form";
 import { Button, ButtonVariants } from "./button";
 import { TextInput } from "./input";
 import { Spinner } from "./spinner";
+import { TextButton } from "./text-button";
 import { Translated } from "./translated";
 
 type Inputs = {
@@ -54,26 +55,27 @@ export function UsernameForm({
   const t = useTranslations("loginname");
 
   const router = useRouter();
+  const runAction = useSettledAction();
 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
-  const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
 
   const submitLoginName = useCallback(
     async (values: Inputs, organization?: string) => {
       setLoading(true);
 
       try {
-        const res = await sendLoginname({
-          loginName: values.loginName,
-          organization,
-          defaultOrganization,
-          requestId,
-          suffix,
-          ignoreUnknownUsernames: loginSettings?.ignoreUnknownUsernames,
-        });
+        const res = await runAction(() =>
+          sendLoginname({
+            loginName: values.loginName,
+            organization,
+            defaultOrganization,
+            requestId,
+            suffix,
+          }),
+        );
 
-        handleServerActionResponse(res, router, setSamlData, setError);
+        handleServerActionResponse(res, router, setError);
         return res;
       } catch {
         setError(t("errors.internalError"));
@@ -81,7 +83,7 @@ export function UsernameForm({
         setLoading(false);
       }
     },
-    [defaultOrganization, requestId, suffix, loginSettings, router, t],
+    [defaultOrganization, requestId, suffix, router, runAction, t],
   );
 
   useEffect(() => {
@@ -102,7 +104,6 @@ export function UsernameForm({
 
   return (
     <>
-      {samlData && <AutoSubmitForm url={samlData.url} fields={samlData.fields} />}
       <form className="w-full">
         <div className="">
           <TextInput
@@ -119,8 +120,7 @@ export function UsernameForm({
             suffix={hideSuffix ? undefined : suffix}
           />
           {allowRegister && (
-            <button
-              className="hover:text-primary-light-500 dark:hover:text-primary-dark-500 text-sm transition-all"
+            <TextButton
               onClick={() => {
                 const registerParams = new URLSearchParams();
                 if (organization) {
@@ -132,12 +132,11 @@ export function UsernameForm({
 
                 router.push("/register?" + registerParams);
               }}
-              type="button"
               disabled={loading}
               data-testid="register-button"
             >
               <Translated i18nKey="register" namespace="loginname" />
-            </button>
+            </TextButton>
           )}
         </div>
 

@@ -59,6 +59,33 @@ describe("AppTiles", () => {
     expect(getByText("DB")).toBeInTheDocument();
   });
 
+  it("shows the configured environment on the app tile", () => {
+    const { getByText } = renderTiles([
+      {
+        id: "fos-stage",
+        name: "FOS",
+        url: "https://fos.stage.example.se",
+        projectId: "project-fos",
+        env: "STAGE",
+      },
+    ]);
+
+    expect(getByText("STAGE")).toHaveAttribute("data-app-environment", "STAGE");
+  });
+
+  it("does not show an environment chip when env is omitted", () => {
+    const { container } = renderTiles([
+      {
+        id: "fos",
+        name: "FOS",
+        url: "https://fos.example.se",
+        projectId: "project-fos",
+      },
+    ]);
+
+    expect(container.querySelector("[data-app-environment]")).not.toBeInTheDocument();
+  });
+
   it("shows search for multiple apps and filters names and descriptions case-insensitively", () => {
     const apps = Array.from({ length: 4 }, (_, index) => ({
       id: `app-${index}`,
