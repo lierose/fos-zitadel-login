@@ -7,14 +7,12 @@ import { ThemeIcon } from "@/components/theme-icon";
 import { Translated } from "@/components/translated";
 import { UserAvatar } from "@/components/user-avatar";
 import { AppCatalogConfigError, getAppCatalog, profileUrlForApps } from "@/lib/app-catalog";
-import { resolveRedirectUri } from "@/lib/client";
-import { getMostRecentCookieWithLoginname, getSessionCookieById } from "@/lib/cookies";
-import { completeDeviceAuthorization } from "@/lib/server/device";
 import { getPublicHostWithProtocol } from "@/lib/server/host";
+import { resolveRedirectUri } from "@/lib/server/next-url";
 import { listActiveUserAuthorizations, matchAppsToAuthorizations } from "@/lib/server/portal-authorizations";
-import { getServiceConfig } from "@/lib/service-url";
-import { isSessionValid, loadMostRecentSession } from "@/lib/session";
-import { getBrandingSettings, getSession, ServiceConfig } from "@/lib/zitadel";
+import { getServiceConfig } from "@/lib/server/service-url";
+import { isSessionValid, loadMostRecentSession, loadSessionById } from "@/lib/server/session";
+import { getBrandingSettings } from "@/lib/server/zitadel";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -25,20 +23,6 @@ import { redirect } from "next/navigation";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("signedin");
   return { title: t("title", { user: "" }) };
-}
-
-async function loadSessionById(serviceConfig: ServiceConfig, sessionId: string, organization?: string) {
-  const recent = await getSessionCookieById({ sessionId, organization });
-  if (!recent) return undefined;
-
-  try {
-    const response = await getSession({ serviceConfig, sessionId: recent.id, sessionToken: recent.token });
-    return response?.session;
-  } catch (error) {
-    const { Code, ConnectError } = await import("@connectrpc/connect");
-    if (error instanceof ConnectError && error.code === Code.NotFound) return undefined;
-    throw error;
-  }
 }
 
 function loginUrl(loginName?: string, organization?: string): string {
@@ -61,39 +45,6 @@ export default async function Page(props: { searchParams: Promise<Record<string,
   const { loginName, requestId, organization, sessionId } = searchParams;
   const branding = await getBrandingSettings({ serviceConfig, organization });
   const isDeviceFlow = requestId?.startsWith("device_") ?? false;
-
-  if (isDeviceFlow) {
-    const cookie = sessionId
-      ? await getSessionCookieById({ sessionId, organization })
-      : await getMostRecentCookieWithLoginname({ loginName, organization });
-    if (cookie) {
-      try {
-        await completeDeviceAuthorization(requestId!.replace("device_", ""), {
-          sessionId: cookie.id,
-          sessionToken: cookie.token,
-        });
-      } catch (error) {
-        console.error("Failed to complete device authorization", error);
-        return (
-          <DynamicTheme branding={branding}>
-            <div className="flex flex-col space-y-4">
-              <h1>
-                <Translated i18nKey="error.title" namespace="signedin" />
-              </h1>
-              <p className="ztdl-p mb-6 block">
-                <Translated i18nKey="error.description" namespace="signedin" />
-              </p>
-            </div>
-            <div className="w-full">
-              <Alert>
-                <Translated i18nKey="temporaryError" namespace="signedin.portal" />
-              </Alert>
-            </div>
-          </DynamicTheme>
-        );
-      }
-    }
-  }
 
   const session = sessionId
     ? await loadSessionById(serviceConfig, sessionId, organization)

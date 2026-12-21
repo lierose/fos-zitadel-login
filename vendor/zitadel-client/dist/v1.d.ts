@@ -501,6 +501,16 @@ declare const createAdminServiceClient: (transport: _connectrpc_connect.Transpor
         input: typeof _zitadel_proto_zitadel_admin_pb_js.RegenerateSAMLProviderCertificateRequestSchema;
         output: typeof _zitadel_proto_zitadel_admin_pb_js.RegenerateSAMLProviderCertificateResponseSchema;
     };
+    addZitadelProvider: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_admin_pb_js.AddZitadelProviderRequestSchema;
+        output: typeof _zitadel_proto_zitadel_admin_pb_js.AddZitadelProviderResponseSchema;
+    };
+    updateZitadelProvider: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_admin_pb_js.UpdateZitadelProviderRequestSchema;
+        output: typeof _zitadel_proto_zitadel_admin_pb_js.UpdateZitadelProviderResponseSchema;
+    };
     deleteProvider: {
         methodKind: "unary";
         input: typeof _zitadel_proto_zitadel_admin_pb_js.DeleteProviderRequestSchema;
@@ -2709,6 +2719,16 @@ declare const createManagementServiceClient: (transport: _connectrpc_connect.Tra
         methodKind: "unary";
         input: typeof _zitadel_proto_zitadel_management_pb_js.RegenerateSAMLProviderCertificateRequestSchema;
         output: typeof _zitadel_proto_zitadel_management_pb_js.RegenerateSAMLProviderCertificateResponseSchema;
+    };
+    addZitadelProvider: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_management_pb_js.AddZitadelProviderRequestSchema;
+        output: typeof _zitadel_proto_zitadel_management_pb_js.AddZitadelProviderResponseSchema;
+    };
+    updateZitadelProvider: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_management_pb_js.UpdateZitadelProviderRequestSchema;
+        output: typeof _zitadel_proto_zitadel_management_pb_js.UpdateZitadelProviderResponseSchema;
     };
     deleteProvider: {
         methodKind: "unary";

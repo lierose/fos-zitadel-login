@@ -2,6 +2,10 @@
 
 Keep this file updated when code changes. It is the source for release notes.
 
+## Security
+
+- Update Login V2 and generated TypeScript clients to ZITADEL 4.22.1, including session cookie signing, enrollment guards and authorization-flow fixes. Preserve the IFA portal, remembered-account presentation and root-path build.
+
 ## Added
 
 - Add optional per-application `STAGE`, `DEMO`, and `TEST` chips configured through each `APP_CATALOG_JSON` entry's

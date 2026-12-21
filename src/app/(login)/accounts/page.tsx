@@ -1,12 +1,13 @@
 import { DynamicTheme } from "@/components/dynamic-theme";
 import { SessionsList } from "@/components/sessions-list";
 import { Translated } from "@/components/translated";
-import { organizationIdsForDuplicateUsers } from "@/lib/account-sessions";
-import { getAllSessionCookieIds } from "@/lib/cookies";
-import { getServiceConfig } from "@/lib/service-url";
-import { getBrandingSettings, getDefaultOrg, getOrganizationByID, listSessions, ServiceConfig } from "@/lib/zitadel";
+import { getAllSessions } from "@/lib/server/cookies";
+import { getServiceConfig } from "@/lib/server/service-url";
+import { getBrandingSettings, getDefaultOrg, listSessions, ServiceConfig } from "@/lib/server/zitadel";
 import { UserPlusIcon } from "@heroicons/react/24/outline";
+import { create } from "@zitadel/client";
 import { Organization } from "@zitadel/proto/zitadel/org/v2/org_pb";
+import { Session, SessionSchema } from "@zitadel/proto/zitadel/session/v2/session_pb";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 // import { getLocale } from "next-intl/server";
@@ -19,24 +20,52 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function loadSessions({ serviceConfig, organization }: { serviceConfig: ServiceConfig; organization?: string }) {
-  const cookieIds = await getAllSessionCookieIds();
+  // Deliberately no cleanup: expired cookie entries are still listed (as invalid
+  // accounts) so the user can re-authenticate with one click, like Login V1.
+  const sessionCookies = await getAllSessions();
 
-  if (cookieIds && cookieIds.length) {
-    const response = await listSessions({
-      serviceConfig,
-      ids: cookieIds.filter((id) => !!id) as string[],
-    });
-
-    let sessions = response?.sessions ?? [];
-    if (organization) {
-      sessions = sessions.filter((s) => s.factors?.user?.organizationId === organization);
-    }
-
-    return sessions;
-  } else {
+  if (!sessionCookies || !sessionCookies.length) {
     console.info("No session cookie found.");
     return [];
   }
+
+  // listSessions is a plain search: ids of terminated or unknown sessions are
+  // simply absent from the response, it does not fail. Transport failures are
+  // deliberately not caught here, they must surface instead of downgrading
+  // live sessions to invalid cards.
+  const ids = sessionCookies.map((s) => s.id).filter((id) => !!id) as string[];
+  let liveSessions: Session[] = [];
+  if (ids.length) {
+    const response = await listSessions({ serviceConfig, ids });
+    liveSessions = response?.sessions ?? [];
+  }
+
+  // For cookie entries whose server-side session no longer exists (e.g. after
+  // an RP-initiated logout) synthesize an invalid Session so the account stays
+  // selectable and the user can re-authenticate with one click.
+  const liveIds = new Set(liveSessions.map((s) => s.id));
+  const synthesized: Session[] = sessionCookies
+    .filter((c) => !!c.id && !!c.loginName && !liveIds.has(c.id))
+    .map((c) =>
+      create(SessionSchema, {
+        id: c.id,
+        factors: {
+          user: {
+            loginName: c.loginName,
+            // No displayName: the cookie does not carry one, and reusing the
+            // loginName would render it twice and break the avatar initials.
+            organizationId: c.organization ?? "",
+          },
+        },
+      }),
+    );
+
+  let sessions = [...liveSessions, ...synthesized];
+  if (organization) {
+    sessions = sessions.filter((s) => s.factors?.user?.organizationId === organization);
+  }
+
+  return sessions;
 }
 
 export default async function Page(props: { searchParams: Promise<Record<string | number | symbol, string | undefined>> }) {
@@ -59,20 +88,6 @@ export default async function Page(props: { searchParams: Promise<Record<string 
 
   let sessions = await loadSessions({ serviceConfig, organization });
 
-  const organizationNames = Object.fromEntries(
-    await Promise.all(
-      organizationIdsForDuplicateUsers(sessions).map(async (organizationId) => {
-        try {
-          const matchingOrganization = await getOrganizationByID({ serviceConfig, organizationId });
-          return [organizationId, matchingOrganization?.name || organizationId] as const;
-        } catch (error) {
-          console.warn(`[Accounts] Could not resolve organization ${organizationId}`, error);
-          return [organizationId, organizationId] as const;
-        }
-      }),
-    ),
-  );
-
   const branding = await getBrandingSettings({ serviceConfig, organization: organization ?? defaultOrganization });
 
   const params = new URLSearchParams();
@@ -90,9 +105,9 @@ export default async function Page(props: { searchParams: Promise<Record<string 
   }
 
   return (
-    <DynamicTheme branding={branding} variant="accounts">
-      <div className="flex flex-col space-y-2 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">
+    <DynamicTheme branding={branding}>
+      <div className="flex flex-col space-y-4">
+        <h1>
           <Translated i18nKey="title" namespace="accounts" />
         </h1>
         <p className="ztdl-p">
@@ -101,17 +116,17 @@ export default async function Page(props: { searchParams: Promise<Record<string 
       </div>
 
       <div className="w-full">
-        <div className="flex w-full flex-col space-y-4">
-          {/* Use the same timestamp for grouping and relative labels during server rendering and hydration. */}
-          <SessionsList now={new Date()} sessions={sessions} requestId={requestId} organizationNames={organizationNames} />
-          <Link
-            href={`/loginname?` + params}
-            className="border-divider-light dark:border-divider-dark flex min-h-12 w-full items-center justify-center gap-3 rounded-md border px-4 py-3 font-medium transition hover:bg-black/5 focus-visible:outline-none dark:hover:bg-white/10"
-          >
-            <UserPlusIcon className="h-5 w-5" />
-            <span>
-              <Translated i18nKey="addAnother" namespace="accounts" />
-            </span>
+        <div className="flex w-full flex-col space-y-2">
+          <SessionsList now={new Date()} sessions={sessions} requestId={requestId} />
+          <Link href={`/loginname?` + params}>
+            <div className="flex flex-row items-center rounded-md px-4 py-3 transition-all hover:bg-black/10 dark:hover:bg-white/10">
+              <div className="mr-4 flex h-8 w-8 flex-row items-center justify-center rounded-full bg-black/5 dark:bg-white/5">
+                <UserPlusIcon className="h-5 w-5" />
+              </div>
+              <span className="text-sm">
+                <Translated i18nKey="addAnother" namespace="accounts" />
+              </span>
+            </div>
           </Link>
         </div>
       </div>

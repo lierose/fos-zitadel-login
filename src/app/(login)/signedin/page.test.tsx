@@ -52,26 +52,28 @@ vi.mock("@/components/app-tiles", () => ({
 }));
 
 vi.mock("@/lib/app-catalog", async (importOriginal) => ({ ...(await importOriginal()), getAppCatalog: vi.fn() }));
-vi.mock("@/lib/client", () => ({ resolveRedirectUri: vi.fn() }));
-vi.mock("@/lib/cookies", () => ({ getMostRecentCookieWithLoginname: vi.fn(), getSessionCookieById: vi.fn() }));
-vi.mock("@/lib/server/device", () => ({ completeDeviceAuthorization: vi.fn() }));
+vi.mock("@/lib/server/next-url", () => ({ resolveRedirectUri: vi.fn() }));
+vi.mock("@/lib/server/cookies", () => ({ getMostRecentCookieWithLoginname: vi.fn(), getSessionCookieById: vi.fn() }));
 vi.mock("@/lib/server/host", () => ({ getPublicHostWithProtocol: vi.fn() }));
 vi.mock("@/lib/server/portal-authorizations", () => ({
   listActiveUserAuthorizations: vi.fn(),
   matchAppsToAuthorizations: vi.fn(),
 }));
-vi.mock("@/lib/service-url", () => ({ getServiceConfig: vi.fn() }));
-vi.mock("@/lib/session", () => ({ isSessionValid: vi.fn(), loadMostRecentSession: vi.fn() }));
-vi.mock("@/lib/zitadel", () => ({ getBrandingSettings: vi.fn(), getLoginSettings: vi.fn(), getSession: vi.fn() }));
+vi.mock("@/lib/server/service-url", () => ({ getServiceConfig: vi.fn() }));
+vi.mock("@/lib/server/session", () => ({
+  isSessionValid: vi.fn(),
+  loadMostRecentSession: vi.fn(),
+  loadSessionById: vi.fn(),
+}));
+vi.mock("@/lib/server/zitadel", () => ({ getBrandingSettings: vi.fn(), getLoginSettings: vi.fn(), getSession: vi.fn() }));
 
 import { AppCatalogConfigError, getAppCatalog } from "@/lib/app-catalog";
-import { resolveRedirectUri } from "@/lib/client";
-import { getSessionCookieById } from "@/lib/cookies";
-import { completeDeviceAuthorization } from "@/lib/server/device";
+import { getSessionCookieById } from "@/lib/server/cookies";
+import { resolveRedirectUri } from "@/lib/server/next-url";
 import { listActiveUserAuthorizations, matchAppsToAuthorizations } from "@/lib/server/portal-authorizations";
-import { getServiceConfig } from "@/lib/service-url";
-import { isSessionValid, loadMostRecentSession } from "@/lib/session";
-import { getBrandingSettings, getSession } from "@/lib/zitadel";
+import { getServiceConfig } from "@/lib/server/service-url";
+import { isSessionValid, loadMostRecentSession, loadSessionById } from "@/lib/server/session";
+import { getBrandingSettings, getSession } from "@/lib/server/zitadel";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { headers } from "next/headers";
 import Page from "./page";
@@ -108,6 +110,7 @@ describe("signed-in portal page", () => {
     vi.mocked(getServiceConfig).mockReturnValue({ serviceConfig: {} as never, forwardedHost: undefined });
     vi.mocked(getBrandingSettings).mockResolvedValue(undefined as never);
     vi.mocked(loadMostRecentSession).mockResolvedValue(session as never);
+    vi.mocked(loadSessionById).mockResolvedValue(session as never);
     vi.mocked(getSession).mockResolvedValue({ session } as never);
     vi.mocked(isSessionValid).mockResolvedValue(true);
     vi.mocked(resolveRedirectUri).mockResolvedValue("/signedin?loginName=user%40example.com");
@@ -131,6 +134,7 @@ describe("signed-in portal page", () => {
   });
 
   it("returns a removed explicit session to login before reading the catalog", async () => {
+    vi.mocked(loadSessionById).mockResolvedValue(undefined);
     vi.mocked(getSessionCookieById).mockResolvedValue({ id: "session-1", token: "token" } as never);
     vi.mocked(getSession).mockRejectedValue(new ConnectError("missing", Code.NotFound));
     await expect(Page({ searchParams: Promise.resolve({ sessionId: "session-1" }) })).rejects.toThrow("REDIRECT:/loginname");
@@ -184,10 +188,9 @@ describe("signed-in portal page", () => {
   });
 
   it("keeps device authorization on its confirmation message without reading the portal", async () => {
-    const { getSessionCookieById } = await import("@/lib/cookies");
+    const { getSessionCookieById } = await import("@/lib/server/cookies");
     vi.mocked(getSessionCookieById).mockResolvedValue({ id: "session-1", token: "token" } as never);
     await renderPage({ requestId: "device_request", sessionId: "session-1" });
-    expect(completeDeviceAuthorization).toHaveBeenCalledOnce();
     expect(screen.getByText("signedin.deviceComplete")).toBeInTheDocument();
     expect(getAppCatalog).not.toHaveBeenCalled();
   });

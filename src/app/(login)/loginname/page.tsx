@@ -2,9 +2,9 @@ import { DynamicTheme } from "@/components/dynamic-theme";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
 import { UsernameForm } from "@/components/username-form";
-import { getAllSessionCookieIds } from "@/lib/cookies";
-import { getServiceConfig } from "@/lib/service-url";
-import { getActiveIdentityProviders, getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/zitadel";
+import { getAllSessionCookieIds } from "@/lib/server/cookies";
+import { getServiceConfig } from "@/lib/server/service-url";
+import { getActiveIdentityProviders, getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/server/zitadel";
 import { Organization } from "@zitadel/proto/zitadel/org/v2/org_pb";
 import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -24,6 +24,11 @@ export default async function Page(props: { searchParams: Promise<Record<string 
   const orgDomain = searchParams?.orgDomain;
   const submit: boolean = searchParams?.submit === "true";
 
+  // With an org domain suffix the login name may only be the local part (the
+  // form shows the suffix separately), so put it back together for the IdP
+  // login hint the same way sendLoginname does for the username form.
+  const idpLoginHint = loginName && orgDomain && !loginName.includes("@") ? `${loginName}@${orgDomain}` : loginName;
+
   const _headers = await headers();
   const { serviceConfig } = getServiceConfig(_headers);
 
@@ -35,13 +40,14 @@ export default async function Page(props: { searchParams: Promise<Record<string 
     }
   }
 
-  const orgId = organization ?? defaultOrganization;
-  const [loginSettings, { identityProviders }, branding] = await Promise.all([
-    getLoginSettings({ serviceConfig, organization: orgId }),
-    getActiveIdentityProviders({ serviceConfig, orgId }),
-    getBrandingSettings({ serviceConfig, organization: orgId }),
+  const scopedOrganization = organization ?? defaultOrganization;
+  const [loginSettings, idpResponse, branding, rememberedAccounts] = await Promise.all([
+    getLoginSettings({ serviceConfig, organization: scopedOrganization }),
+    getActiveIdentityProviders({ serviceConfig, orgId: scopedOrganization }),
+    getBrandingSettings({ serviceConfig, organization: scopedOrganization }),
+    getAllSessionCookieIds(),
   ]);
-  const hasRememberedAccounts = (await getAllSessionCookieIds()).length > 0;
+  const identityProviders = idpResponse.identityProviders;
 
   return (
     <DynamicTheme branding={branding}>
@@ -66,7 +72,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
             hideSuffix={branding?.hideLoginNameSuffix}
             submit={submit}
             allowRegister={!!loginSettings?.allowRegister}
-            hasRememberedAccounts={hasRememberedAccounts}
+            hasRememberedAccounts={rememberedAccounts.length > 0}
           ></UsernameForm>
         )}
 
@@ -77,6 +83,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
               requestId={requestId}
               organization={organization}
               postErrorRedirectUrl="/loginname"
+              loginHint={idpLoginHint}
               showLabel={loginSettings?.allowLocalAuthentication}
             ></SignInWithIdp>
           </div>

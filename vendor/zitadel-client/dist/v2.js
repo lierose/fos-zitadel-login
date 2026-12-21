@@ -6,6 +6,7 @@ import {
 import { create } from "@bufbuild/protobuf";
 import { FeatureService } from "@zitadel/proto/zitadel/feature/v2/feature_service_pb.js";
 import { IdentityProviderService } from "@zitadel/proto/zitadel/idp/v2/idp_service_pb.js";
+import { InternalPermissionService } from "@zitadel/proto/zitadel/internal_permission/v2/internal_permission_service_pb.js";
 import { RequestContextSchema } from "@zitadel/proto/zitadel/object/v2/object_pb.js";
 import { OIDCService } from "@zitadel/proto/zitadel/oidc/v2/oidc_service_pb.js";
 import { OrganizationService } from "@zitadel/proto/zitadel/org/v2/org_service_pb.js";
@@ -21,6 +22,7 @@ var createSAMLServiceClient = createClientFor(SAMLService);
 var createOrganizationServiceClient = createClientFor(OrganizationService);
 var createFeatureServiceClient = createClientFor(FeatureService);
 var createIdpServiceClient = createClientFor(IdentityProviderService);
+var createInternalPermissionServiceClient = createClientFor(InternalPermissionService);
 function makeReqCtx(orgId) {
   return create(RequestContextSchema, {
     resourceOwner: orgId ? { case: "orgId", value: orgId } : { case: "instance", value: true }
@@ -29,6 +31,7 @@ function makeReqCtx(orgId) {
 export {
   createFeatureServiceClient,
   createIdpServiceClient,
+  createInternalPermissionServiceClient,
   createOIDCServiceClient,
   createOrganizationServiceClient,
   createSAMLServiceClient,

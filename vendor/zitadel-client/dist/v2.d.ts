@@ -1,4 +1,5 @@
 import * as _zitadel_proto_zitadel_object_v2_object_pb_js from '@zitadel/proto/zitadel/object/v2/object_pb.js';
+import * as _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js from '@zitadel/proto/zitadel/internal_permission/v2/internal_permission_service_pb.js';
 import * as _zitadel_proto_zitadel_idp_v2_idp_service_pb_js from '@zitadel/proto/zitadel/idp/v2/idp_service_pb.js';
 import * as _zitadel_proto_zitadel_feature_v2_user_pb from '@zitadel/proto/zitadel/feature/v2/user_pb';
 import * as _zitadel_proto_zitadel_feature_v2_organization_pb from '@zitadel/proto/zitadel/feature/v2/organization_pb';
@@ -584,6 +585,28 @@ declare const createIdpServiceClient: (transport: _connectrpc_connect.Transport)
         output: typeof _zitadel_proto_zitadel_idp_v2_idp_service_pb_js.GetIDPByIDResponseSchema;
     };
 }>>;
+declare const createInternalPermissionServiceClient: (transport: _connectrpc_connect.Transport) => _connectrpc_connect.Client<_bufbuild_protobuf_codegenv2.GenService<{
+    listAdministrators: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.ListAdministratorsRequestSchema;
+        output: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.ListAdministratorsResponseSchema;
+    };
+    createAdministrator: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.CreateAdministratorRequestSchema;
+        output: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.CreateAdministratorResponseSchema;
+    };
+    updateAdministrator: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.UpdateAdministratorRequestSchema;
+        output: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.UpdateAdministratorResponseSchema;
+    };
+    deleteAdministrator: {
+        methodKind: "unary";
+        input: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.DeleteAdministratorRequestSchema;
+        output: typeof _zitadel_proto_zitadel_internal_permission_v2_internal_permission_service_pb_js.DeleteAdministratorResponseSchema;
+    };
+}>>;
 declare function makeReqCtx(orgId: string | undefined): _zitadel_proto_zitadel_object_v2_object_pb_js.RequestContext;
 
-export { createFeatureServiceClient, createIdpServiceClient, createOIDCServiceClient, createOrganizationServiceClient, createSAMLServiceClient, createSessionServiceClient, createSettingsServiceClient, createUserServiceClient, makeReqCtx };
+export { createFeatureServiceClient, createIdpServiceClient, createInternalPermissionServiceClient, createOIDCServiceClient, createOrganizationServiceClient, createSAMLServiceClient, createSessionServiceClient, createSettingsServiceClient, createUserServiceClient, makeReqCtx };

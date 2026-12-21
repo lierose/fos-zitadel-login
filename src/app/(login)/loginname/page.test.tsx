@@ -1,12 +1,14 @@
-import { getActiveIdentityProviders, getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/zitadel";
+import { getActiveIdentityProviders, getBrandingSettings, getDefaultOrg, getLoginSettings } from "@/lib/server/zitadel";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("next-intl/server", () => ({ getTranslations: vi.fn() }));
-vi.mock("@/lib/service-url", () => ({ getServiceConfig: () => ({ serviceConfig: { baseUrl: "https://login.example" } }) }));
-vi.mock("@/lib/cookies", () => ({ getAllSessionCookieIds: async () => [] }));
-vi.mock("@/lib/zitadel", () => ({
+vi.mock("@/lib/server/service-url", () => ({
+  getServiceConfig: () => ({ serviceConfig: { baseUrl: "https://login.example" } }),
+}));
+vi.mock("@/lib/server/cookies", () => ({ getAllSessionCookieIds: async () => [] }));
+vi.mock("@/lib/server/zitadel", () => ({
   getDefaultOrg: vi.fn(async () => ({ id: "default" })),
   getLoginSettings: vi.fn(),
   getActiveIdentityProviders: vi.fn(async () => ({ identityProviders: [] })),

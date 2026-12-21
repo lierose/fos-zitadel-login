@@ -1,15 +1,15 @@
 "use client";
 
 import { AccountSessionGroup, isActiveNow } from "@/lib/account-sessions";
+import { sendLoginname } from "@/lib/actions/loginname";
+import { clearSession, continueWithSession, ContinueWithSessionCommand } from "@/lib/actions/session";
 import { handleServerActionResponse } from "@/lib/client-utils";
-import { sendLoginname } from "@/lib/server/loginname";
-import { clearSession, continueWithSession, ContinueWithSessionCommand } from "@/lib/server/session";
+import { useSettledAction } from "@/lib/settled-action";
 import { ArrowPathIcon, ArrowRightIcon, EllipsisHorizontalIcon } from "@heroicons/react/24/outline";
 import { timestampDate } from "@zitadel/client";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { AutoSubmitForm } from "./auto-submit-form";
+import { useRef, useState } from "react";
 import { Avatar } from "./avatar";
 export { getSessionPresentation as isSessionPrimaryFactorAndLifetimeValid } from "@/lib/account-sessions";
 
@@ -27,7 +27,8 @@ export function SessionItem({ group, now, onForgotten, requestId }: Props) {
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [samlData, setSamlData] = useState<{ url: string; fields: Record<string, string> } | null>(null);
+  const runAction = useSettledAction();
+  const continuing = useRef(false);
 
   const { expirationDate, changeDate } = group.selectedSession;
   const expiresAt = expirationDate ? timestampDate(expirationDate) : undefined;
@@ -39,24 +40,29 @@ export function SessionItem({ group, now, onForgotten, requestId }: Props) {
       : t(group.valid ? "verifiedStatus" : "expiredStatus", { time: formatter.relativeTime(statusDate, now) });
 
   async function selectAccount() {
+    if (continuing.current) return;
+    continuing.current = true;
     setLoading(true);
     setError(null);
     try {
       if (group.valid) {
-        const command: ContinueWithSessionCommand = { ...group.selectedSession, requestId };
-        const response = await continueWithSession(command);
-        handleServerActionResponse(response, router, setSamlData, setError);
+        const command: ContinueWithSessionCommand = { sessionId: group.selectedSession.id, requestId };
+        const response = await runAction(() => continueWithSession(command));
+        handleServerActionResponse(response, router, (error) => setError(error));
       } else {
-        const response = await sendLoginname({
-          loginName: group.loginName,
-          organization: group.organizationId,
-          requestId,
-        });
-        handleServerActionResponse(response, router, setSamlData, setError);
+        const response = await runAction(() =>
+          sendLoginname({
+            loginName: group.loginName,
+            organization: group.organizationId,
+            requestId,
+          }),
+        );
+        handleServerActionResponse(response, router, (error) => setError(error));
       }
     } catch {
       setError(t("errors.internal"));
     } finally {
+      continuing.current = false;
       setLoading(false);
     }
   }
@@ -66,7 +72,11 @@ export function SessionItem({ group, now, onForgotten, requestId }: Props) {
     setError(null);
     try {
       for (const sessionId of group.sessionIds) {
-        await clearSession({ sessionId });
+        const response = await clearSession({ sessionId });
+        if (response?.error) {
+          setError(response.error);
+          return;
+        }
       }
       onForgotten();
     } catch {
@@ -79,7 +89,6 @@ export function SessionItem({ group, now, onForgotten, requestId }: Props) {
 
   return (
     <div>
-      {samlData && <AutoSubmitForm url={samlData.url} fields={samlData.fields} />}
       <div className="border-divider-light dark:border-divider-dark relative flex min-h-[72px] rounded-md border transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--auth-focus)] hover:bg-black/5 dark:hover:bg-white/5">
         <button
           type="button"
