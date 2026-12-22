@@ -46,6 +46,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Fixed
 
+- Show a localized message when login succeeds but the account lacks the required project access.
+
 - Include the generated ZITADEL client distribution in clean checkouts so production container builds can resolve
   the client's root, Node, and V2 exports.
 - Show a localized, user-friendly message when authentication succeeds but the account lacks a required project role,

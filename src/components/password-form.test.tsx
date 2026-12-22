@@ -29,6 +29,22 @@ describe("PasswordForm", () => {
     expect(getByTestId("password-text-input")).toHaveFocus();
   });
 
+  test("localizes missing project access after password verification", async () => {
+    vi.mocked(sendPassword).mockResolvedValue({ error: "project_access_required" });
+    vi.mocked(handleServerActionResponse).mockImplementationOnce((response, _router, setError) => {
+      if (response && "error" in response) setError(response.error);
+      return true;
+    });
+    const { getByTestId, queryByText } = render(
+      <PasswordForm loginSettings={undefined} loginName="test@example.com" requestId="oidc_123" />,
+    );
+    fireEvent.input(getByTestId("password-text-input"), { target: { value: "Password1!" } });
+    await waitFor(() => expect(getByTestId("submit-button")).not.toBeDisabled());
+    fireEvent.click(getByTestId("submit-button"));
+    await waitFor(() => expect(getByTestId("error")).toHaveTextContent("errors.projectAccessRequired"));
+    expect(queryByText("project_access_required")).toBeNull();
+  });
+
   test("should hand the external callback of the action to the response handler once the action has settled", async () => {
     const response = { redirect: "https://app.example.com/callback?code=abc" };
     vi.mocked(sendPassword).mockResolvedValue(response);

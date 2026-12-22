@@ -13,7 +13,7 @@ vi.mock("@/lib/server/grpc/interceptors/error-classification", () => ({
 }));
 
 vi.mock("@zitadel/client", () => ({
-  Code: { FailedPrecondition: 9 },
+  Code: { FailedPrecondition: 9, PermissionDenied: 7 },
   create: vi.fn(),
 }));
 
@@ -63,6 +63,19 @@ describe("loginWithSAMLAndSession", () => {
       sessions,
       sessionCookies: mockCookies,
     });
+
+  it("returns the project access error when a required grant is missing", async () => {
+    vi.mocked(sessionModule.isSessionValid).mockResolvedValue(true);
+    vi.mocked(zitadelModule.createResponse).mockRejectedValue({ code: 7, message: "permission_denied" });
+    const result = await loginWithSAMLAndSession({
+      serviceConfig: mockServiceConfig,
+      samlRequest: mockSamlRequest,
+      sessionId: mockSessionId,
+      sessions: mockSessions,
+      sessionCookies: mockCookies,
+    });
+    expect(result).toEqual({ error: "project_access_required" });
+  });
 
   it("should redirect to the SAML response URL when session is valid", async () => {
     vi.mocked(sessionModule.isSessionValid).mockResolvedValue(true);
