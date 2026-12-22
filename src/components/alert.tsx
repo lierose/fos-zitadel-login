@@ -1,6 +1,8 @@
+import { PROJECT_ACCESS_REQUIRED_ERROR } from "@/lib/auth-errors";
 import { ExclamationTriangleIcon, InformationCircleIcon } from "@heroicons/react/24/outline";
 import { clsx } from "clsx";
 import { ReactNode } from "react";
+import { Translated } from "./translated";
 
 type Props = {
   children: ReactNode;
@@ -28,7 +30,13 @@ export function Alert({ children, type = AlertType.ALERT }: Props) {
     >
       {type === AlertType.ALERT && <ExclamationTriangleIcon className="mr-2 ml-2 h-5 w-5 flex-shrink-0" />}
       {type === AlertType.INFO && <InformationCircleIcon className="mr-2 ml-2 h-5 w-5 flex-shrink-0" />}
-      <span className="w-full text-sm">{children}</span>
+      <span className="w-full text-sm">
+        {children === PROJECT_ACCESS_REQUIRED_ERROR ? (
+          <Translated namespace="idp" i18nKey="errors.projectAccessRequired" />
+        ) : (
+          children
+        )}
+      </span>
     </div>
   );
 }

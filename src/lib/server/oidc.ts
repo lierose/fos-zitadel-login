@@ -1,5 +1,6 @@
 import "server-only";
 
+import { PROJECT_ACCESS_REQUIRED_ERROR } from "@/lib/auth-errors";
 import { isSafeRedirectUri } from "@/lib/client-utils";
 import { Cookie } from "@/lib/server/cookies";
 import { isClassifiedError } from "@/lib/server/grpc/interceptors/error-classification";
@@ -71,7 +72,7 @@ export async function loginWithOIDCAndSession({
         // handle already handled gracefully as these could come up if old emails with requestId are used (reset password, register emails etc.)
         console.error(error);
         if (isClassifiedError(error) && error.code === Code.PermissionDenied) {
-          return { error: "project_access_required" };
+          return { error: PROJECT_ACCESS_REQUIRED_ERROR };
         }
         if (isClassifiedError(error) && error.code === Code.FailedPrecondition) {
           const loginSettings = await getLoginSettings({
