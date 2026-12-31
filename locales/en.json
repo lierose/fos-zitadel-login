@@ -252,8 +252,8 @@
   },
   "otp": {
     "verify": {
-      "title": "Verify 2-Factor",
-      "totpDescription": "Enter the code from your authenticator app.",
+      "title": "Two-step verification",
+      "totpDescription": "Enter the six-digit code from your authenticator app.",
       "smsDescription": "Enter the code you received via SMS.",
       "emailDescription": "Enter the code you received via email.",
       "noCodeReceived": "Didn't receive a code?",
@@ -261,18 +261,18 @@
       "resendCodeIn": "Resend code ({seconds}s)",
       "submit": "Continue",
       "labels": {
-        "code": "Code"
+        "code": "Verification code"
       },
       "required": {
         "code": "This field is required"
       }
     },
     "set": {
-      "title": "Set up 2-Factor",
+      "title": "Set up two-step verification",
       "totpDescription": "Scan the QR code with your authenticator app.",
       "smsDescription": "Enter your phone number to receive a code via SMS.",
       "emailDescription": "Enter your email address to receive a code via email.",
-      "totpRegisterDescription": "Scan the QR Code or navigate to the URL manually.",
+      "totpRegisterDescription": "Scan the QR code with your authenticator app or tap it to open the app on this device.",
       "emailAddDescription": "Use a one-time code sent to your verified email address as a second factor.",
       "smsAddDescription": "Use a one-time code sent to your verified phone number as a second factor.",
       "add": "Add",
@@ -280,7 +280,7 @@
       "smsAdded": "Code via SMS added.",
       "submit": "Continue",
       "labels": {
-        "code": "Code"
+        "code": "Six-digit code"
       },
       "required": {
         "code": "This field is required"

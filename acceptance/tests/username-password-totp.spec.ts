@@ -6,11 +6,12 @@ import { code } from "./code";
 import { codeScreenExpect } from "./code-screen";
 import { loginScreenExpect, loginWithPassword, loginWithPasswordAndTOTP } from "./login";
 import { PasswordUserWithTOTP } from "./user";
+import { totp } from "./zitadel";
 
 // Read from ".env" file.
 dotenv.config({ path: path.resolve(__dirname, "../../login/.env.test.local") });
 
-const test = base.extend<{ user: PasswordUserWithTOTP; sink: any }>({
+const test = base.extend<{ user: PasswordUserWithTOTP }>({
   user: async ({ page }, use) => {
     const user = new PasswordUserWithTOTP({
       email: faker.internet.email(),
@@ -50,13 +51,13 @@ test("username, password and totp otp login, wrong code", async ({ user, page })
   // Screen for entering the code is shown directly
   // User enters a wrond code
   // Error message - "Invalid code" is shown
-  const c = "wrongcode";
+  const c = String((Number(totp(user.getSecret())) + 1) % 1000000).padStart(6, "0");
   await loginWithPassword(page, user.getUsername(), user.getPassword());
   await code(page, c);
-  await codeScreenExpect(page, c);
+  await codeScreenExpect(page, `${c.slice(0, 3)} ${c.slice(3)}`);
 });
 
-test("username, password and totp login, multiple mfa options", async ({ page }) => {
+test("username, password and totp login, multiple mfa options", async () => {
   test.skip();
   // Given totp and email otp is enabled on the organization of the user
   // Given the user has totp and email otp configured as second factor

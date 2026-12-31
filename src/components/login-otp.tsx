@@ -19,6 +19,7 @@ import { TextInput } from "./input";
 import { RestartSignIn } from "./restart-sign-in";
 import { Spinner } from "./spinner";
 import { TextButton } from "./text-button";
+import { TotpInput, totpSubmitClass } from "./totp-input";
 import { Translated } from "./translated";
 
 // either loginName or sessionId must be provided
@@ -227,7 +228,7 @@ export function LoginOTP({ loginName, sessionId, requestId, organization, method
 
   return (
     <>
-      <form className="w-full">
+      <form className="w-full" onSubmit={handleSubmit(setCodeAndContinue)}>
         {["email", "sms"].includes(method) && (
           <Alert type={AlertType.INFO}>
             <div className="flex flex-row">
@@ -257,16 +258,20 @@ export function LoginOTP({ loginName, sessionId, requestId, organization, method
             </div>
           </Alert>
         )}
-        <div className="mt-4">
-          <TextInput
-            type="text"
-            autoFocus
-            {...register("code", { required: t("verify.required.code") })}
-            label={t("verify.labels.code")}
-            autoComplete="one-time-code"
-            data-testid="code-text-input"
-          />
-        </div>
+        {method === "time-based" ? (
+          <TotpInput label={t("verify.labels.code")} register={register} />
+        ) : (
+          <div className="mt-4">
+            <TextInput
+              type="text"
+              autoFocus
+              {...register("code", { required: t("verify.required.code") })}
+              label={t("verify.labels.code")}
+              autoComplete="one-time-code"
+              data-testid="code-text-input"
+            />
+          </div>
+        )}
 
         {error && (
           <div className="py-4" data-testid="error">
@@ -275,15 +280,14 @@ export function LoginOTP({ loginName, sessionId, requestId, organization, method
           </div>
         )}
 
-        <div className="mt-8 flex w-full flex-row items-center">
+        <div className="mt-6 flex w-full items-center gap-3">
           <BackButton data-testid="back-button" />
-          <span className="flex-grow"></span>
+          {method !== "time-based" && <span className="flex-grow"></span>}
           <Button
             type="submit"
-            className="self-end"
+            className={method === "time-based" ? totpSubmitClass : "self-end"}
             variant={ButtonVariants.Primary}
             disabled={loading || !formState.isValid}
-            onClick={handleSubmit(setCodeAndContinue)}
             data-testid="submit-button"
           >
             {loading && <Spinner className="mr-2 h-5 w-5" />} <Translated i18nKey="verify.submit" namespace="otp" />

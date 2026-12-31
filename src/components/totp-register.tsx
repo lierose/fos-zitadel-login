@@ -6,7 +6,6 @@ import { handleServerActionResponse } from "@/lib/client-utils";
 import { useSettledAction } from "@/lib/settled-action";
 import { LoginSettings } from "@zitadel/proto/zitadel/settings/v2/login_settings_pb";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
@@ -14,8 +13,8 @@ import { useForm } from "react-hook-form";
 import { Alert } from "./alert";
 import { Button, ButtonVariants } from "./button";
 import { CopyToClipboard } from "./copy-to-clipboard";
-import { TextInput } from "./input";
 import { Spinner } from "./spinner";
+import { TotpInput, totpSubmitClass } from "./totp-input";
 import { Translated } from "./translated";
 
 type Inputs = {
@@ -108,39 +107,29 @@ export function TotpRegister({ uri, loginName, sessionId, requestId, organizatio
     <div className="flex flex-col items-center">
       {uri && (
         <>
-          <QRCodeSVG className="my-4 h-40 w-40 rounded-md bg-white p-2" value={uri} />
-          <div className="border-divider-light dark:border-divider-dark my-2 mb-4 flex w-96 rounded-lg border px-4 py-2 pr-2 text-sm">
-            <Link href={uri} target="_blank" className="flex-1 overflow-x-auto">
-              {uri}
-            </Link>
-
-            <CopyToClipboard value={uri}></CopyToClipboard>
+          <a href={uri} className="rounded-2xl bg-white p-4 shadow-sm">
+            <QRCodeSVG className="size-44 max-w-full" value={uri} title={t("set.totpDescription")} />
+          </a>
+          <div className="mt-3 mb-6 flex max-w-full items-center gap-2 rounded-lg border border-[var(--auth-panel-border)] px-3 py-2 text-sm">
+            <a href={uri} className="min-w-0 truncate font-medium hover:underline">
+              {new URL(uri).searchParams.get("issuer") || t("set.title")}
+            </a>
+            <CopyToClipboard value={uri} />
           </div>
-          <form className="w-full">
-            <div className="">
-              <TextInput
-                type="text"
-                autoFocus
-                {...register("code", { required: t("set.required.code") })}
-                label={t("set.labels.code")}
-                data-testid="code-text-input"
-              />
-            </div>
-
+          <form className="w-full" onSubmit={handleSubmit(continueWithCode)}>
+            <TotpInput label={t("set.labels.code")} register={register} />
             {error && (
               <div className="py-4">
                 <Alert>{error}</Alert>
               </div>
             )}
 
-            <div className="mt-8 flex w-full flex-row items-center">
-              <span className="flex-grow"></span>
+            <div className="mt-5 flex w-full">
               <Button
                 type="submit"
-                className="self-end"
+                className={totpSubmitClass}
                 variant={ButtonVariants.Primary}
                 disabled={loading || !formState.isValid}
-                onClick={handleSubmit(continueWithCode)}
                 data-testid="submit-button"
               >
                 {loading && <Spinner className="mr-2 h-5 w-5" />}

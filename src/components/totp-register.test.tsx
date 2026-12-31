@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { TotpRegister } from "./totp-register";
 
@@ -29,5 +29,16 @@ describe("TotpRegister", () => {
   test("should autofocus the code input on mount", () => {
     const { getByTestId } = render(<TotpRegister uri="otpauth://totp/test" secret="SECRET" />);
     expect(getByTestId("code-text-input")).toHaveFocus();
+  });
+
+  test("uses the provider's enrollment link unchanged and keeps the secret out of visible text", async () => {
+    const uri = "otpauth://totp/IFA%20Systems%20FOS%20RevOps:test?issuer=IFA%20Systems%20FOS%20RevOps&secret=EXAMPLE";
+    const { getByTestId, getByText, container } = render(<TotpRegister uri={uri} secret="EXAMPLE" />);
+    expect(getByTestId("qr-code")).toHaveAttribute("data-value", uri);
+    expect(getByText("IFA Systems FOS RevOps")).toHaveAttribute("href", uri);
+    expect(container.textContent).not.toContain("EXAMPLE");
+    fireEvent.input(getByTestId("code-text-input"), { target: { value: "012-345" } });
+    expect(getByTestId("code-text-input")).toHaveValue("012 345");
+    await waitFor(() => expect(getByTestId("submit-button")).toBeEnabled());
   });
 });

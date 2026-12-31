@@ -23,6 +23,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Changed
 
+- Group authenticator codes in threes during setup and sign-in, and make the enrollment QR code tappable.
+
 - Refresh the FOS application logo and use the Security mark for the portal's profile shortcut and Organization
   Settings catalog entry.
 - Simplify the shared login header to the IFA symbol alone, increase its size by ten percent, and align the language

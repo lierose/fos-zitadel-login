@@ -201,4 +201,23 @@ describe("LoginOTP", () => {
       expect(resendButton).toHaveTextContent(/^verify\.resendCode$/);
     });
   });
+  test("submits all six digits including leading zeros", async () => {
+    const { getByTestId } = render(<LoginOTP method="time-based" />);
+    const input = getByTestId("code-text-input");
+    const submit = getByTestId("submit-button");
+    expect(input).toHaveAttribute("inputmode", "numeric");
+    fireEvent.input(input, { target: { value: "01234" } });
+    expect(input).toHaveValue("012 34");
+    expect(submit).toBeDisabled();
+    fireEvent.input(input, { target: { value: "012 345" } });
+    await waitFor(() => expect(submit).toBeEnabled());
+    expect(input).toHaveValue("012 345");
+    mockUpdateOrCreateSession.mockResolvedValueOnce({ error: "Invalid code" });
+    fireEvent.click(submit);
+    await waitFor(() =>
+      expect(mockUpdateOrCreateSession).toHaveBeenCalledWith(
+        expect.objectContaining({ checks: expect.objectContaining({ totp: expect.objectContaining({ code: "012345" }) }) }),
+      ),
+    );
+  });
 });
