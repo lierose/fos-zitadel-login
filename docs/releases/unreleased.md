@@ -71,6 +71,8 @@ Keep this file updated when code changes. It is the source for release notes.
 
 ## Ops
 
+- Run CI only on pull requests. Pushing a version tag publishes containers and a GitHub release.
+
 - Add a local pre-commit build that verifies the staged snapshot with the production Dockerfile.
 - Publish release images to `registry.ifasystems.io` by default.
 - Add `make release` and `make release-local` flows for tagged multi-architecture container releases through CI or a
